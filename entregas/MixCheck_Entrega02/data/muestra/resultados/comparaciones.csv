@@ -1,0 +1,2 @@
+audio_id,tema_id,grupo,etapa,seccion,n_referencias,referencia_ids,delta_lufs_i,delta_true_peak_dbtp,delta_cresta_db,delta_rango_rms_db,delta_energia_subgrave_pp,delta_energia_grave_pp,delta_energia_medio_bajo_pp,delta_energia_medio_pp,delta_energia_presencia_pp,delta_energia_agudo_pp
+D001,T001,demo_tecnica,demo,fragmento,2,D002|D003,1.75,2.705,-0.40531,1.620034,7.067445,47.819939,-29.554706,-23.457361,-1.12751,-0.747807

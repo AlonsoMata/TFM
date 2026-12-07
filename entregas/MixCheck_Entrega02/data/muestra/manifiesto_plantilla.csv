@@ -1,0 +1,5 @@
+audio_id,tema_id,version,rol,grupo,etapa,seccion,inicio_s,archivo,fuente,permiso,url,sha256_esperado
+M001,T101,vfinal,objetivo,pop,master,estribillo,30,pop_objetivo.wav,exportacion_FL_Studio,propio_con_permisos,,
+R001,T102,vfinal,referencia,pop,master,estribillo,45,pop_referencia.flac,archivo_autorizado,analisis_autorizado,,
+M002,T201,vfinal,objetivo,hip_hop_rap,master,estribillo,36,rap_objetivo.wav,archivo_autorizado,analisis_autorizado,,
+R002,T202,vfinal,referencia,hip_hop_rap,master,estribillo,40,rap_referencia.flac,archivo_autorizado,analisis_autorizado,,
