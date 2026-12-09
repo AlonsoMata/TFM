@@ -1,0 +1,142 @@
+{
+  "id": "ampliado",
+  "nombre": "hip-hop instrumental · versiones publicadas",
+  "etapa": "publicada",
+  "grupo": "hip_hop_instrumental",
+  "canciones_ajuste": 12,
+  "productores_ajuste": 3,
+  "canciones_calibracion": 6,
+  "productores_calibracion": 3,
+  "temas_ajuste": [
+    "F002",
+    "F003",
+    "F010",
+    "F023",
+    "F026",
+    "F027",
+    "F029",
+    "F038",
+    "N003",
+    "N004",
+    "N005",
+    "N007"
+  ],
+  "temas_calibracion": [
+    "F017",
+    "F020",
+    "F021",
+    "F034",
+    "N001",
+    "N006"
+  ],
+  "hashes_ajuste_calibracion": [
+    "023dfdfae2f92f2758565e1b7ec03432fe8d81c4061e59bcb8a74bec7a59a300",
+    "039befe24464d11456797ad97ce0906c1d680ffb2b09456c9d065aadc465f328",
+    "23c44991556e18d4c02398f970091bf87279d3a26552ff4e9ac113cab00b37c7",
+    "615315b1e5414b96e0916290e0d98215cf059ffb056ae45ae7cce22027f3dc9a",
+    "76739c9ff5477d1b56fe25e42336da1a35e523073cdde6d50780f369b7636be3",
+    "7a2db7c1bf457d94861655fb1f83a73d0ad04165696461a309306ff726b08b4c",
+    "998b974fc2a3dbc1bcdc4acf609f378c99b6e2c1dd898e4366caeac278c17d4e",
+    "9d30e742112b9b8010522f86b2358b8a3d66061148e9721e0af3b5ed1c339182",
+    "ab422cd96f5250344ccaf5a15c83c31f32ccdbfc4e79cb62119fe5ce339e3bcd",
+    "b39d33ca91516c34db6f39a188068a4cfc60fa6da4ca5a0628c4724656853cae",
+    "bbc99c37a919ae99f3fc6e68e4f1d53175ccb0b7f8c84b52f0996915d1cc4bcf",
+    "c38f2b2ec43df7e9822eb293ef7efc592497277c9a7b589464a639535d972a50",
+    "c4da838c601e7776feccfff3c7ff020045c22b37e278d40b590d9cb7e2a8bd72",
+    "ca837edcbc7f5a0d68a17f91f0f776e7c41ec217b8c49d031a1366c61c7dcdde",
+    "e4b173e1ad83210d2a5eea62405da28c1b3a9ac24671ed85106d7cc8236c98c9",
+    "e67a0a61b0cbc11de30b4a794d3f000984a936c234e59737b3840d5f4d48f31b",
+    "eddf2da262e06673125424eda71f18703e33b1be38dba620308e758729e59d65",
+    "fafb72e1967bc881d0b4b1b5d63c082a0c7d6e509435f76a7467e9f7b4e58bf1"
+  ],
+  "reparto_ajuste": {
+    "1000 Handz": 4,
+    "Alex Morgan": 4,
+    "JMHBM": 4
+  },
+  "reparto_calibracion": {
+    "1000 Handz": 2,
+    "Alex Morgan": 2,
+    "JMHBM": 2
+  },
+  "predictores_ml": [
+    "ilr_1",
+    "ilr_2",
+    "ilr_3",
+    "cresta_db",
+    "rango_rms_db"
+  ],
+  "predictores_baseline": [
+    "energia_subgrave_pct",
+    "energia_grave_pct",
+    "energia_medio_bajo_pct",
+    "energia_medio_pct",
+    "energia_presencia_pct",
+    "energia_agudo_pct",
+    "cresta_db",
+    "rango_rms_db"
+  ],
+  "epsilon_pct": 0.0001,
+  "semilla": 2026,
+  "cuantil_calibracion": 0.9,
+  "regularizacion_ledoit_wolf": 0.28994088805275764,
+  "mostrar_ml": false,
+  "validacion": "piloto_exploratorio_sin_etiquetas_perceptivas",
+  "revision_auditiva": "no_realizada",
+  "interpretacion": "Rangos empíricos del corpus; no son estándares de industria ni notas de calidad.",
+  "test_exploratorio": false,
+  "rangos": {
+    "energia_subgrave_pct": {
+      "p05": 15.6742356992799,
+      "mediana": 55.94781316291662,
+      "p95": 92.44789458046205
+    },
+    "energia_grave_pct": {
+      "p05": 5.180958808644789,
+      "mediana": 23.925881486212937,
+      "p95": 65.19477182947986
+    },
+    "energia_medio_bajo_pct": {
+      "p05": 0.603411791553836,
+      "mediana": 3.897048207579183,
+      "p95": 7.92551476626874
+    },
+    "energia_medio_pct": {
+      "p05": 0.48724649213459714,
+      "mediana": 5.538769035854076,
+      "p95": 15.61130156092727
+    },
+    "energia_presencia_pct": {
+      "p05": 0.20237220823626892,
+      "mediana": 1.902732243216395,
+      "p95": 5.956250404289304
+    },
+    "energia_agudo_pct": {
+      "p05": 0.06858980665307973,
+      "mediana": 0.9087534095285625,
+      "p95": 2.8522448459553207
+    },
+    "lufs_i": {
+      "p05": -13.6245,
+      "mediana": -10.065000000000001,
+      "p95": -6.525500000000002
+    },
+    "true_peak_dbtp": {
+      "p05": -0.899,
+      "mediana": -0.07,
+      "p95": 1.5694999999999992
+    },
+    "cresta_db": {
+      "p05": 5.788762966654651,
+      "mediana": 10.876199409832955,
+      "p95": 14.214544503783056
+    },
+    "rango_rms_db": {
+      "p05": 4.879039066812298,
+      "mediana": 9.967227295858063,
+      "p95": 21.490444761655798
+    }
+  },
+  "umbral_baseline": 5.206976659034982,
+  "umbral_ml": 3.1091850454075987
+}

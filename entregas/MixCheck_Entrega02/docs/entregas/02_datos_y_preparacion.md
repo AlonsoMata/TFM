@@ -3,7 +3,7 @@
 
 **Alonso Mata · Máster EVOLVE**
 
-Esta memoria describe el cierre de la Entrega 02. La [Entrega 03](03_machine_learning.md) documenta la adquisición posterior de 24 canciones objetivo y 4 referencias, la adaptación de `etapa` y el experimento ejecutado; los planes de esta memoria deben leerse en ese contexto temporal.
+Esta memoria describe el cierre de la Entrega 02. La [Entrega 03](03_machine_learning.md) documenta la adquisición posterior de 24 canciones objetivo y 4 referencias, la adaptación de `etapa` y el experimento ejecutado; los planes de esta memoria deben leerse en ese contexto temporal. El [objetivo actual del producto](../../README.md) es apoyar la revisión de una mezcla estéreo mediante balance tonal, sonoridad, dinámica y picos, con revisión por secciones como evolución prevista. El piloto de hip-hop instrumental y el caso de EQ en graves delimitan la evidencia disponible, no el alcance general del producto.
 
 MixCheck Personal ayuda a revisar el **balance tonal de versiones finales estéreo de hip-hop instrumental** antes de publicar. Compara fragmentos con referencias elegidas por el productor y muestra diferencias que merece la pena escuchar. El programa ya calcula energía por bandas, sonoridad, pico verdadero, dinámica e indicadores de control del fragmento. La detección de un refuerzo de graves aplicado de forma controlada queda para la fase de modelado; todavía no está validada.
 

@@ -1,0 +1,14 @@
+# Revisión de resultados del perfil fijo
+
+Se evalúan las mismas ocho canciones de HoliznaCC0 en ambos perfiles. Sus originales no tienen etiquetas auditivas de calidad. [Predicciones](predicciones.csv), [desglose por productor](metricas_por_productor.csv), [efectos medidos](efectos.csv) y [comparación pareada](comparacion_pareada.csv). No se han realizado escuchas.
+
+- **N011_original · «Autumn».** El baseline ampliado marca el original: desviación máxima 6,874080, frente a umbral 5,206977, por `energia_agudo_pct`. Mahalanobis no lo marca: distancia 1,705325 frente a 3,109185. La combinación de bandas y dinámica es menos extrema para el modelo que el valor individual. Esto no acredita una decisión auditiva correcta ni un defecto del original.
+- **N013_original · «Fractured».** Ambos marcan el original: baseline 7,299733 y Mahalanobis 4,450856. La mayor desviación individual es `energia_medio_pct`. Su control de ganancia también conserva la marca. Se trata de una diferencia frente al perfil que ya estaba en el original; no de un cambio de balance provocado por subir el volumen.
+- **Graves +6 dB.** Mahalanobis ampliado marca siete variantes. Una marca ya estaba en el original; entre siete originales no marcados aparecen seis marcas nuevas. El baseline pasa de dos originales marcados a cero variantes marcadas: el refuerzo puede acercar algunos valores a su rango empírico. Una alteración conocida no tiene por qué aumentar la atipicidad ni representa necesariamente un defecto.
+- **Graves +1,5 dB.** No aparece ninguna marca nueva en los originales inicialmente no marcados. La única marca de ML y las dos del baseline corresponden a canciones que ya estaban marcadas. El experimento no demuestra detección útil de este cambio leve.
+- **Presencia +6 dB.** El baseline ampliado genera una marca nueva entre seis originales no marcados; ML, tres entre siete. Sus tasas totales de marcas son 3/8 y 4/8. Estas cantidades distinguen respuesta nueva de marcas heredadas.
+- **Ganancia +3 dB.** Ningún método genera una marca nueva. El máximo cambio absoluto de puntuación es 3,787723 × 10⁻⁷. LUFS y pico sí cambian, pero no son predictores. Una marca que persiste en el control no se atribuye al cambio uniforme de volumen.
+
+El perfil ampliado reduce la tasa de originales marcados y también la proporción de variantes alteradas marcadas. La mejora no es uniforme: cambia el centro del perfil, su diversidad y la calibración. Se ha añadido un catálogo con generación mediante IA declarada, lo que introduce otro sesgo. No puede concluirse que el perfil sea más representativo de la industria.
+
+La diferencia de 29,17 puntos en proporción de alteraciones marcadas entre ML y baseline ampliados cumple el criterio numérico previsto. Sin embargo, la prueba solo tiene un productor nuevo y se exigieron dos. Se mantiene `mostrar_ml=false`, salida descriptiva por defecto y modo experimental ejecutable. No se reajustaron umbrales a partir de estos ejemplos.

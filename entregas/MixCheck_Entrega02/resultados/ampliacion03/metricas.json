@@ -1,0 +1,166 @@
+{
+  "inicial": {
+    "baseline": {
+      "ganancia_3db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 7,
+        "proporcion_marcada": 0.875
+      },
+      "grave_1p5db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 7,
+        "proporcion_marcada": 0.875
+      },
+      "grave_6db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 7,
+        "proporcion_marcada": 0.875
+      },
+      "original": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 7,
+        "proporcion_marcada": 0.875
+      },
+      "presencia_6db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 8,
+        "proporcion_marcada": 1.0
+      },
+      "sensibilidad_alteraciones": 0.9166666666666666
+    },
+    "ml": {
+      "ganancia_3db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 2,
+        "proporcion_marcada": 0.25
+      },
+      "grave_1p5db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 2,
+        "proporcion_marcada": 0.25
+      },
+      "grave_6db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 7,
+        "proporcion_marcada": 0.875
+      },
+      "original": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 2,
+        "proporcion_marcada": 0.25
+      },
+      "presencia_6db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 5,
+        "proporcion_marcada": 0.625
+      },
+      "sensibilidad_alteraciones": 0.5833333333333334
+    }
+  },
+  "ampliado": {
+    "baseline": {
+      "ganancia_3db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 2,
+        "proporcion_marcada": 0.25
+      },
+      "grave_1p5db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 2,
+        "proporcion_marcada": 0.25
+      },
+      "grave_6db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 0,
+        "proporcion_marcada": 0.0
+      },
+      "original": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 2,
+        "proporcion_marcada": 0.25
+      },
+      "presencia_6db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 3,
+        "proporcion_marcada": 0.375
+      },
+      "sensibilidad_alteraciones": 0.20833333333333334
+    },
+    "ml": {
+      "ganancia_3db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 1,
+        "proporcion_marcada": 0.125
+      },
+      "grave_1p5db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 1,
+        "proporcion_marcada": 0.125
+      },
+      "grave_6db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 7,
+        "proporcion_marcada": 0.875
+      },
+      "original": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 1,
+        "proporcion_marcada": 0.125
+      },
+      "presencia_6db": {
+        "canciones": 8,
+        "fragmentos": 8,
+        "marcados": 4,
+        "proporcion_marcada": 0.5
+      },
+      "sensibilidad_alteraciones": 0.5
+    }
+  },
+  "decision": {
+    "mostrar_ml": false,
+    "criterios": {
+      "sensibilidad": true,
+      "marcas_originales": true,
+      "marcas_ganancia": true,
+      "productores": false,
+      "por_productor": true,
+      "control_volumen": true
+    },
+    "mejora_sensibilidad": 0.29166666666666663,
+    "max_cambio_puntuacion_ganancia": 3.787723112935737e-07,
+    "canciones_test": 8,
+    "productores_test": [
+      "HoliznaCC0"
+    ],
+    "interpretacion": "Originales sin etiquetas auditivas de calidad; marcas no equivalen a defectos."
+  },
+  "aporte_ampliacion": {
+    "baseline": {
+      "cambio_sensibilidad": -0.7083333333333333,
+      "cambio_marcas_originales": -0.625
+    },
+    "ml": {
+      "cambio_sensibilidad": -0.08333333333333337,
+      "cambio_marcas_originales": -0.125
+    }
+  }
+}

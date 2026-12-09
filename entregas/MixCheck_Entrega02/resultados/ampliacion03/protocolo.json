@@ -1,0 +1,21 @@
+{
+  "semilla": 2026,
+  "test_exploratorio": false,
+  "regla_particion": "Productores con destino evaluacion reservados completos; hasta 4 temas de ajuste y 2 de calibracion por productor de desarrollo, orden SHA256(seed|tema_id).",
+  "calibracion": "Cuantil empírico 0.90 superior de puntuaciones en originales de calibración; nunca variantes ni test.",
+  "criterio_uso_ml_antes_test": {
+    "mejora_sensibilidad_min": 0.1,
+    "max_marcas_originales": 0.25,
+    "max_marcas_ganancia": 0.25,
+    "max_aumento_marcas_por_productor": 0.1,
+    "min_productores_prueba": 2,
+    "tolerancia_control_puntuacion": 0.0001
+  },
+  "comparacion_ampliacion": "Mismo test nuevo ajeno a ambos perfiles; inicial solo datos anteriores, ampliado incorpora productores nuevos de desarrollo.",
+  "datos_iniciales": 28,
+  "productores_iniciales": 2,
+  "datos_actuales": 44,
+  "productores_actuales": 4,
+  "hash_gold": "90973a1591ed5639ada512def9796ffe3bd1cc913b02584cb913c42559b3c16b",
+  "escuchas_realizadas": 0
+}

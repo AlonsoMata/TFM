@@ -1,0 +1,17 @@
+perfil,metodo,tipo,canciones,originales_no_marcados,nuevas_marcas,proporcion_nueva_marca,de_marcado_a_no_marcado,cambio_medio_score
+ampliado,baseline,ganancia_3db,8,6,0,0.0,0,4.4082115457921844e-09
+ampliado,baseline,grave_1p5db,8,6,0,0.0,0,-0.2519002009147924
+ampliado,baseline,grave_6db,8,6,0,0.0,2,-0.4484145568332397
+ampliado,baseline,presencia_6db,8,6,1,0.16666666666666666,0,1.1149211539762474
+ampliado,ml,ganancia_3db,8,7,0,0.0,0,-3.5782528218231135e-08
+ampliado,ml,grave_1p5db,8,7,0,0.0,0,0.14529185878896386
+ampliado,ml,grave_6db,8,7,6,0.8571428571428571,0,0.9307616284572997
+ampliado,ml,presencia_6db,8,7,3,0.42857142857142855,0,0.4510978630261162
+inicial,baseline,ganancia_3db,8,1,0,0.0,0,8.353569391772453e-09
+inicial,baseline,grave_1p5db,8,1,0,0.0,0,-0.45356182408149864
+inicial,baseline,grave_6db,8,1,0,0.0,0,-1.1457777566048661
+inicial,baseline,presencia_6db,8,1,1,1.0,0,2.426317651987601
+inicial,ml,ganancia_3db,8,6,0,0.0,0,-2.8662044154748045e-08
+inicial,ml,grave_1p5db,8,6,0,0.0,0,0.09872488730427698
+inicial,ml,grave_6db,8,6,5,0.8333333333333334,0,0.6570151293325259
+inicial,ml,presencia_6db,8,6,3,0.5,0,0.37597821613973875

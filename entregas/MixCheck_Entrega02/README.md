@@ -1,8 +1,10 @@
 # MixCheck Personal
 
-Proyecto del TFM del Máster EVOLVE. MixCheck Personal ayuda a revisar el balance tonal de versiones finales estéreo de hip-hop instrumental antes de publicar. El flujo calcula energía en seis bandas, sonoridad, pico verdadero, dinámica e indicadores de control sobre fragmentos de 20 segundos; los compara con referencias del mismo grupo, etapa y sección. Las memorias están en [Entrega 02 · Datos y preparación](docs/entregas/02_datos_y_preparacion.md) y [Entrega 03 · Machine Learning](docs/entregas/03_machine_learning.md).
+Proyecto del TFM del Máster EVOLVE. **MixCheck Personal es un asistente de revisión de mezcla estéreo para productores musicales.** Ayuda a revisar el balance tonal, la sonoridad, la dinámica y los picos, comparar pasajes con referencias pertinentes y orientar la escucha antes de dar una mezcla por terminada. Su propuesta de valor es que el productor entienda qué cambió, en qué parte de la canción ocurre y qué conviene escuchar. Las medidas apoyan el criterio de un ingeniero; una diferencia en el estéreo no permite por sí sola atribuir su causa a la voz, el bajo o el bombo ni ofrecer un diagnóstico completo de la mezcla.
 
-La demo pública usa tres grabaciones de librosa de estilos distintos. El piloto de ML ya reúne **24 canciones objetivo y 4 referencias** de FMA, con CC BY 4.0 comprobada en cada ficha, de dos productores. [Procedencia y hashes](data/muestra/piloto/procedencia.csv). Se evaluaron un umbral y una regresión logística: F1 de test 0,750 y 0,756098, respectivamente. El umbral seleccionado marca todos los fragmentos de prueba. **El MVP mantiene la comparación descriptiva y las alertas automáticas deshabilitadas**; estas cifras no acreditan detección de un exceso de graves percibido.
+El preparador de E02 calcula energía en seis bandas, sonoridad integrada, pico verdadero y dinámica en fragmentos de 20 segundos y compara con referencias explícitas elegibles. La **ampliación funcional de E03** recibe un único archivo estéreo y uno o varios pasajes elegidos por el usuario, con nombre e inicio, y devuelve un solo informe frente al perfil fijo **hip-hop instrumental · versiones publicadas**. Los rangos del corpus son empíricos: no son estándares oficiales ni notas de calidad. La medición descriptiva sigue disponible cuando el contexto no encaja en el perfil. Las memorias están en [Entrega 02](docs/entregas/02_datos_y_preparacion.md) y [Entrega 03 · proceso completo](docs/entregas/03_machine_learning.md), que reúne el experimento inicial de EQ y la ampliación al perfil fijo en un único documento.
+
+El alcance del producto es más amplio que la evidencia musical disponible. La demo pública usa tres grabaciones de librosa de estilos distintos y comprueba el flujo técnico. El **primer caso de validación de ML** estudió un refuerzo de graves aplicado por EQ sobre **24 canciones objetivo y 4 referencias** de hip-hop instrumental de FMA, de dos productores. Son versiones publicadas, con `etapa=publicada`, sin acreditar que sean mezclas sin masterizar ni másteres. [Procedencia y hashes](data/muestra/piloto/procedencia.csv). Se evaluaron un umbral y una regresión logística: F1 de test 0,750 y 0,756098, respectivamente. El umbral marcó los 22 negativos y la logística, 18. **El MVP utiliza diferencias descriptivas para guiar la escucha y mantiene las alertas desactivadas**. Esta evaluación no valida otros géneros, la revisión de una mezcla completa ni un diagnóstico de exceso de graves percibido.
 
 ## Reproducir la muestra pública
 
@@ -28,11 +30,13 @@ La ejecución documentada en PowerShell dio 3/3 fragmentos válidos, 1 comparaci
 | `gold/descriptores.csv` | Una fila por fragmento de audio que ha superado los controles |
 | `gold/comparaciones.csv` | Una fila por objetivo con al menos una referencia elegible |
 
-## Preparar el piloto local
+El preparador original sigue rechazando `audio_id` repetidos y archivos idénticos ya aceptados. La ampliación reutiliza sus funciones de medición para varios cortes del mismo archivo y los reúne sin duplicar filas de aquel manifiesto ni modificar su comportamiento. Los nombres de sección los introduce el usuario; no se detectan versos o estribillos automáticamente.
 
-1. Reúne versiones publicadas estéreo de hip-hop instrumental con licencia comprobada y fragmentos comparables. Guarda los archivos en `data/privado/audio`. Si utilizas exportaciones propias de FL Studio, conserva WAV estéreo, preferiblemente a 44,1 o 48 kHz y 24 bits. Registra artista, título, ficha de origen, licencia, hash y modificaciones en documentación local vinculada a los identificadores.
+## Preparación original de E02 con referencias explícitas
+
+1. Reúne el audio estéreo que quieras revisar y referencias autorizadas y pertinentes para su estilo, etapa y sección. Guarda los archivos en `data/privado/audio`. Si utilizas exportaciones propias de FL Studio, conserva WAV estéreo, preferiblemente a 44,1 o 48 kHz y 24 bits. Registra procedencia, versión, condiciones de uso y hash. El corpus de hip-hop instrumental publicado de la Entrega 03 es un caso específico dentro de este objetivo general.
 2. Usa [manifiesto_plantilla.csv](data/muestra/manifiesto_plantilla.csv) como ejemplo de las columnas. Sus filas de dos estilos con `etapa=master` son ilustrativas y no representan el corpus final. Prepara el manifiesto local en `data/privado/manifiesto.csv` con los datos reales.
-3. Usa `etapa=publicada` para versiones publicadas sin masterización acreditada. El validador también conserva `mezcla`, `master` y `demo`; publicar no justifica asignar `master`. La muestra técnica mantiene `demo`.
+3. Declara la etapa que puedas justificar: `mezcla` o `master` cuando corresponda, y `publicada` para versiones publicadas sin masterización acreditada. El piloto conserva `etapa=publicada`; publicar no justifica asignar `master`. La muestra técnica mantiene `demo`.
 4. Elige un tramo activo de 20 segundos y anota dónde comienza. Usa etiquetas de sección coherentes con el arreglo instrumental. El script compara por coincidencia exacta de `grupo`, `etapa` y `seccion`. Comparte `tema_id` entre versiones de una canción y asigna un `audio_id` distinto a cada archivo. Si hay varias referencias elegibles de un mismo tema, el flujo elige la primera del manifiesto para ese contexto.
 
 Con un manifiesto compatible con el código, ejecuta el flujo local y revisa `silver/validacion.csv` antes de analizar Gold:
@@ -43,7 +47,40 @@ Con un manifiesto compatible con el código, ejecuta el flujo local y revisa `si
 
 Cuando falte un objetivo previsto en `gold/comparaciones.csv`, revisa su incidencia y ajusta los datos o el manifiesto. La ejecución puede preparar los registros válidos aunque haya otros rechazados. La muestra pública comprueba el proceso técnico con músicas heterogéneas.
 
-## Reproducir la Entrega 03
+## Perfil fijo y análisis de varios pasajes
+
+El inventario pasa de **28 canciones / 2 catálogos** a **44 / 4**, con **16 pistas nuevas de dos catálogos**. Se añaden ocho de Alex Morgan con CC BY 4.0 y generación mediante IA declarada, y ocho de HoliznaCC0 con CC0 1.0, reservadas completas para prueba. Seis candidatas de otro catálogo se descartaron por falta de declaración instrumental. No se realizó escucha auditiva. [Inventario](resultados/ampliacion03/gold/inventario_corpus.csv), [procedencia nueva](data/muestra/perfil/procedencia_nueva.csv) y [descartes](data/muestra/perfil/descartes.csv).
+
+El perfil ampliado ajusta 12 canciones y calibra con seis, con cuatro y dos por catálogo de desarrollo. Las ocho canciones de prueba pertenecen a un productor nuevo y quedan fuera de ambos perfiles. El ML usa tres coordenadas composicionales de balance tonal y dos de dinámica, escalado y covarianza Ledoit–Wolf regularizada. LUFS y pico son contexto, no predictores. Se compara con un baseline de desviaciones individuales en idénticas particiones.
+
+En la prueba, el ML ampliado marca 1/8 originales frente a 2/8 del baseline, y 7/8 refuerzos fuertes de graves frente a 0/8. No genera marcas nuevas por ganancia uniforme. Solo hay un productor de prueba: no se cumple la cobertura mínima prefijada de dos, por lo que la salida principal sigue siendo descriptiva y **la puntuación ML requiere `--experimental`**. Una marca indica diferencia frente al corpus, no defecto percibido. [Métricas](resultados/ampliacion03/metricas.json), [comparación pareada](resultados/ampliacion03/comparacion_pareada.csv) y [análisis de casos](resultados/ampliacion03/analisis_errores.md).
+
+Desde la carpeta de este README:
+
+```powershell
+# Solo si faltan los audios iniciales; el registro actualizado se guarda localmente.
+.\.venv\Scripts\python.exe scripts/adquirir_piloto.py --candidatas data/muestra/perfil/candidatas_iniciales.csv --registro data/privado/perfil/registro_inicial_actual.csv
+.\.venv\Scripts\python.exe scripts/perfil_audio.py comprobar --salida resultados/ampliacion03/comprobacion_tecnica.json
+.\.venv\Scripts\python.exe scripts/ampliar_corpus.py
+# Con las nuevas fichas y audios ya disponibles, usar --sin-red en su lugar.
+.\.venv\Scripts\python.exe scripts/perfil_audio.py preparar
+.\.venv\Scripts\python.exe scripts/evaluar_perfil.py construir
+.\.venv\Scripts\python.exe scripts/evaluar_perfil.py evaluar
+.\.venv\Scripts\python.exe scripts/perfil_audio.py analizar --audio data/privado/perfil/originales/N009.mp3 --pasaje "A:30" --pasaje "B:60" --salida resultados/ampliacion03/informe_dos_pasajes.json
+# Misma medición con contexto declarado fuera del perfil; no convierte el archivo en una mezcla sin masterizar.
+.\.venv\Scripts\python.exe scripts/perfil_audio.py analizar --audio data/privado/perfil/originales/N009.mp3 --pasaje "A:30" --pasaje "B:60" --etapa mezcla --salida resultados/ampliacion03/informe_sin_perfil_comparable.json
+# Modo experimental explícito: distancia y orden relativo sugerido, no puntuación de calidad.
+.\.venv\Scripts\python.exe scripts/perfil_audio.py analizar --audio data/privado/perfil/originales/N009.mp3 --pasaje "A:30" --pasaje "B:60" --experimental --salida resultados/ampliacion03/informe_experimental.json
+.\.venv\Scripts\python.exe scripts/preparar_datos.py --manifiesto data/muestra/manifiesto_demo.csv --audios data/raw/demo --salida data/procesado/demo_verificacion_ampliacion
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe scripts/verificar_perfil.py
+```
+
+Para un archivo propio, sustituye `--audio` por su ruta y añade uno o más `--pasaje "Nombre:inicio"`. El usuario declara grupo y etapa; el código no los infiere. Con `--etapa mezcla`, otro `--grupo` o un perfil ausente, conserva las mediciones y explica por qué no compara. Los pasajes inválidos incluyen su motivo sin perder los válidos. El [contrato nuevo](docs/contrato_informe_perfil.schema.json) expone perfil, etapa, número de canciones y productores, tramo, seis bandas, sonoridad, pico y dinámica, con rangos y deltas cuando hay un perfil comparable. [Informe real de dos pasajes](resultados/ampliacion03/informe_dos_pasajes.json) y [verificación](resultados/ampliacion03/verificacion.json).
+
+Los audios, fichas completas, transformaciones y modelos quedan en `data/privado/`. Gold y resultados de esta ampliación se guardan en `resultados/ampliacion03/`, separados del primer experimento. La [memoria única de la Entrega 03](docs/entregas/03_machine_learning.md) explica ambas fases, sus decisiones, métricas, errores y continuidad hacia el MVP dentro de los cinco apartados oficiales.
+
+## Experimento histórico de EQ: compatibilidad
 
 Desde la carpeta de este README, con FFmpeg en el PATH y las dependencias instaladas:
 
@@ -77,4 +114,17 @@ La inferencia consume Gold y el modelo local generado por `evaluar`:
 .\.venv\Scripts\python.exe .\scripts\piloto_ml.py predecir --audio-id F002_original --descriptores .\data\privado\piloto\preparado\gold\descriptores.csv --comparaciones .\data\privado\piloto\preparado\gold\comparaciones.csv --salida .\data\privado\piloto\salida_producto.json
 ```
 
-El contrato devuelve `comparacion_descriptiva` y `alerta_prioritaria=false`; una predicción experimental no dispara una alerta del MVP. Sin referencias elegibles devuelve `sin_referencias_comparables` con delta, predicción y puntuación `null`. Los contextos distintos del piloto devuelven `fuera_de_alcance` y los fragmentos inválidos se rechazan. La selección de referencias es documental; faltan revisión auditiva y más productores para validar una futura priorización de escucha.
+El contrato experimental devuelve `comparacion_descriptiva` y `alerta_prioritaria=false`; una predicción no dispara una alerta del MVP. Sin referencias elegibles devuelve `sin_referencias_comparables` con delta, predicción y puntuación `null`. Los contextos distintos del piloto devuelven `fuera_de_alcance` en esa inferencia, aunque puedan ser válidos para la preparación descriptiva de la Entrega 02. Un fragmento inválido se rechaza. La selección de referencias del experimento es documental; faltan revisión auditiva y más productores para validar una futura priorización de escucha.
+
+## Continuidad hacia el frontal y la revisión por secciones
+
+Existe el PDF oficial de la Entrega 04, pero aún no `docs/entregas/04_diseno_frontal_ux.md` ni un mockup del frontal en este proyecto. Esa entrega deberá justificar utilidad, flujo, diseño, experiencia de usuario y continuidad hacia el MVP, e incluir al menos una imagen del mockup guardada y enlazada en el repositorio. La propuesta es **elegir un archivo y sus pasajes → analizar con el perfil fijo → ver primero el balance de las seis bandas → consultar sonoridad, pico y dinámica → decidir qué escuchar**. El análisis y el informe multipasaje ya funcionan por CLI; la interfaz visual sigue prevista.
+
+El [apartado 5 de la Entrega 03](docs/entregas/03_machine_learning.md#5-decisión-y-uso-en-el-producto) y el contrato nuevo documentan métricas, tramos y estados. El contrato histórico de graves se mantiene sin cambios y no limita el informe nuevo. Las marcas empíricas y distancias no son diagnósticos; la priorización ML queda experimental.
+
+| Ampliación prevista | Decisión que ayudaría a tomar | Evidencia necesaria para validarla |
+| --- | --- | --- |
+| Comparación entre versiones y secciones musicales equivalentes | Qué cambió entre exportaciones en verso o estribillo | El informe ya reúne pasajes de un archivo. Faltan emparejamiento entre versiones, criterios de secciones equivalentes y revisión de productores; no se detecta automáticamente la estructura musical. |
+| Compatibilidad estéreo/mono | Si conviene revisar el balance al escuchar la mezcla en mono | Definir la suma a mono y el nivel de comparación, contrastar las medidas y realizar escuchas. El flujo actual exige entrada estéreo. |
+| Métricas por instrumento mediante stems | Qué pista o instrumento merece una revisión específica | Stems autorizados y sincronizados, relación documentada con la mezcla y contraste auditivo. Las métricas actuales del estéreo no permiten esa atribución. |
+| Priorización mediante ML con etiquetas de escucha | Qué pasajes revisar primero según problemas percibidos | Etiquetas perceptivas definidas con productores y evaluación nueva con canciones y productores separados. La etiqueta de EQ aplicada del primer experimento no sustituye esas anotaciones. |
