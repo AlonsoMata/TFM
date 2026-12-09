@@ -80,6 +80,8 @@ Para un archivo propio, sustituye `--audio` por su ruta y añade uno o más `--p
 
 Los audios, fichas completas, transformaciones y modelos quedan en `data/privado/`. Gold y resultados de esta ampliación se guardan en `resultados/ampliacion03/`, separados del primer experimento. La [memoria única de la Entrega 03](docs/entregas/03_machine_learning.md) explica ambas fases, sus decisiones, métricas, errores y continuidad hacia el MVP dentro de los cinco apartados oficiales.
 
+La huella `hash_gold` del [protocolo de la ampliación](resultados/ampliacion03/protocolo.json) es el SHA-256 de los bytes de `resultados/ampliacion03/gold/descriptores_corpus.csv`, sustituyendo únicamente CRLF por LF. Se conservan todos los demás bytes, incluidos codificación, BOM, espacios y orden de registros; no se parsea ni reserializa el CSV. Así coincide en Git y en una copia de trabajo de Windows. Esta normalización solo se aplica a esa huella de Gold: los hashes de MP3, WAV y fichas siguen calculándose sobre los bytes íntegros de cada archivo. El [verificador](scripts/verificar_perfil.py) utiliza la misma función que genera el protocolo para comprobarla.
+
 ## Experimento histórico de EQ: compatibilidad
 
 Desde la carpeta de este README, con FFmpeg en el PATH y las dependencias instaladas:

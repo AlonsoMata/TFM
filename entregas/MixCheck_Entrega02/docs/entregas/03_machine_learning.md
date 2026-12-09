@@ -178,7 +178,9 @@ Ampliar el corpus reduce las marcas en originales del 87,5 al 25 % en el baselin
 
 No se realizaron escuchas A/B ni revisión auditiva de comparabilidad en ninguna fase. La primera evaluación se sostiene en 11 canciones de un productor y la ampliación en ocho de otro: las versiones de cada canción no son observaciones independientes. Instrumentación, arreglo, edición, selección documental y poca diversidad pueden condicionar los resultados.
 
-La suite pasó de 11 pruebas iniciales a **23 pruebas técnicas**, incluyendo separación, escalado solo con ajuste, controles de ganancia, varios pasajes y conservación de mediciones sin perfil comparable. El [verificador del perfil](../../scripts/verificar_perfil.py) reconstruye perfiles y umbrales desde sus particiones y reproduce las predicciones. [Evidencia de la ampliación](../../resultados/ampliacion03/verificacion.json).
+La suite pasó de 11 pruebas iniciales a 23 pruebas técnicas de la ampliación, incluyendo separación, escalado solo con ajuste, controles de ganancia, varios pasajes y conservación de mediciones sin perfil comparable. El cierre añade dos pruebas de la huella de Gold, hasta **25 pruebas técnicas**. El [verificador del perfil](../../scripts/verificar_perfil.py) reconstruye perfiles y umbrales desde sus particiones y reproduce las predicciones. [Evidencia de la ampliación](../../resultados/ampliacion03/verificacion.json).
+
+Para que la trazabilidad sea idéntica en Git y Windows, `hash_gold` del [protocolo](../../resultados/ampliacion03/protocolo.json) es el SHA-256 de `gold/descriptores_corpus.csv` sustituyendo solo los bytes CRLF por LF. No cambia ningún otro byte ni se reserializan registros. El código de construcción y el verificador comparten esa función; las pruebas comprueban la equivalencia LF/CRLF y que un cambio de dato altera la huella. Los hashes de los MP3 originales siguen siendo los de sus bytes íntegros. Esta corrección no modifica Gold ni los resultados de los experimentos.
 
 La demo E02 siguió dando **3/3 fragmentos válidos, 1 comparación y 0 incidencias**, con cuatro CSV idénticos: `D001` frente a `D002|D003`, `delta_lufs_i = 1.75` y `delta_energia_grave_pp = 47.819939`. [Evidencia inicial](../../resultados/entrega03/verificacion_demo02.json). Esta compatibilidad y las pruebas unitarias no sustituyen la evaluación musical.
 
@@ -186,11 +188,13 @@ La demo E02 siguió dando **3/3 fragmentos válidos, 1 comparación y 0 incidenc
 
 #### Decisión tras los dos experimentos
 
-El primer experimento dejó seleccionado el umbral por validación interna, pero su comportamiento constante no justificó activar alertas. La ampliación aporta un modelo de atipicidad con menor proporción de originales marcados y mejor respuesta a refuerzos fuertes de graves que su baseline; no demuestra detección útil de todos los cambios leves.
+El primer experimento dejó seleccionado el umbral por validación interna, pero su comportamiento constante no justificó activar alertas. El resultado actual permite analizar un único archivo estéreo en varios pasajes y compararlos con un perfil fijo de hip-hop instrumental de versiones publicadas. Mahalanobis mide atipicidad respecto al corpus: en el perfil ampliado marcó **7/8 variantes de graves a +6 dB frente a 0/8 del baseline**. En seis casos la marca apareció tras el refuerzo; la séptima ya estaba en el original. Marcó **1/8 originales frente a 2/8 del baseline**. Estas cifras proceden de las [métricas publicadas](../../resultados/ampliacion03/metricas.json) y la [comparación pareada](../../resultados/ampliacion03/comparacion_pareada.csv), sin equiparar marcas totales y nuevas.
 
-Se cumplen los criterios numéricos de mejora y control de ganancia, pero **falta la cobertura mínima prefijada de dos productores nuevos de prueba**. Por ello, `mostrar_ml=false`: la salida principal es la comparación descriptiva y no una alerta de calidad. La distancia y el orden relativo de escucha siguen ejecutables con `--experimental`, con sus limitaciones visibles. No se reajustaron umbrales para superar el test.
+Se cumplen los criterios numéricos de mejora y control de ganancia, pero el criterio previo exigía **dos productores nuevos de prueba y solo se evaluó uno**. Por ello, `mostrar_ml=false`: la salida por defecto es descriptiva; la puntuación y el orden sugerido de escucha quedan en modo `--experimental`. No se reajustaron umbrales para superar el test.
 
-El MVP puede utilizar las diferencias como apoyo a la escucha del productor. No hay evidencia suficiente para prometer una priorización general fiable, detectar defectos percibidos o atribuirlos a instrumentos. La interfaz queda para la Entrega 04.
+El alcance es el de **44 canciones inventariadas, 12 de ajuste, seis de calibración y ocho de prueba de un productor nuevo** en el perfil ampliado. Algunas pistas declaran generación mediante IA y la comparabilidad se revisó documentalmente, sin escucha auditiva. Los rangos son observaciones del corpus, no estándares de la industria ni diagnósticos de calidad. El MVP utiliza estas diferencias como apoyo a la escucha del productor; la evidencia no permite prometer una priorización general fiable ni atribuir defectos a instrumentos.
+
+La **Entrega 04** partirá del [informe real de dos pasajes](../../resultados/ampliacion03/informe_dos_pasajes.json) y del [contrato JSON publicado](../contrato_informe_perfil.schema.json) para diseñar cómo presentar el resultado. La interfaz pertenece a esa entrega; el análisis por CLI y su salida ya están implementados.
 
 #### Resultado que consumiría el frontal
 

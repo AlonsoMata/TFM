@@ -9,7 +9,7 @@ import numpy as np
 
 from adquirir_piloto import read_csv
 from perfil_audio import build_profile, features, scores, write_json
-from evaluar_perfil import aggregate, CRITERION
+from evaluar_perfil import aggregate, CRITERION, gold_csv_hash
 
 
 def verify():
@@ -31,6 +31,7 @@ def verify():
         for key in ['score_baseline','score_ml']:row[key]=float(row[key])
     metrics=json.loads((output/'metricas.json').read_text(encoding='utf-8'))
     protocol=json.loads((output/'protocolo.json').read_text(encoding='utf-8'))
+    assert protocol['hash_gold']==gold_csv_hash(output/'gold/descriptores_corpus.csv'), 'Huella Gold incompatible con el protocolo'
     assert protocol['criterio_uso_ml_antes_test']==CRITERION
     for name in ['inicial','ampliado']:
         profile=joblib.load(Path('data/privado/perfil')/f'{name}.joblib')

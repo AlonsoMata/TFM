@@ -1,7 +1,9 @@
 """Pruebas técnicas; las señales/filas sintéticas no se publican como evaluación musical."""
 
 import copy
+import hashlib
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -10,7 +12,7 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import perfil_audio as profile
-from evaluar_perfil import partitions, variants
+from evaluar_perfil import gold_csv_hash, partitions, variants
 
 
 def rows(n=10):
@@ -22,6 +24,30 @@ def rows(n=10):
                        "lufs_i":-14+i/10,"true_peak_dbtp":-2,"tema_id":f"T{i}","sha256":f"HASH{i}",
                        "artista":"A" if i<6 else "B","origen":"inicial","destino":"desarrollo","etapa":"publicada"})
     return result
+
+
+class GoldHashTests(unittest.TestCase):
+    def test_gold_hash_normalizes_only_crlf(self):
+        # BOM, espacios y un CR aislado dentro de un campo deben conservarse.
+        lf = b'\xef\xbb\xbftema_id,valor,nota\nT001,24.5,"a\rb" \n'
+        crlf = lf.replace(b"\n", b"\r\n")
+        with tempfile.TemporaryDirectory() as folder:
+            lf_path = Path(folder) / "lf.csv"
+            crlf_path = Path(folder) / "crlf.csv"
+            lf_path.write_bytes(lf)
+            crlf_path.write_bytes(crlf)
+            self.assertEqual(gold_csv_hash(lf_path), gold_csv_hash(crlf_path))
+            self.assertEqual(gold_csv_hash(crlf_path), hashlib.sha256(lf).hexdigest())
+            self.assertEqual(profile.datos.file_hash(crlf_path), hashlib.sha256(crlf).hexdigest())
+            self.assertNotEqual(profile.datos.file_hash(lf_path), profile.datos.file_hash(crlf_path))
+
+    def test_gold_hash_changes_with_real_data(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "gold.csv"
+            path.write_bytes(b"tema_id,valor\nT001,24.5\n")
+            original = gold_csv_hash(path)
+            path.write_bytes(b"tema_id,valor\r\nT001,24.6\r\n")
+            self.assertNotEqual(original, gold_csv_hash(path))
 
 
 class ProfileTests(unittest.TestCase):

@@ -24,6 +24,11 @@ CRITERION = {"mejora_sensibilidad_min": 0.10, "max_marcas_originales": 0.25,
              "min_productores_prueba": 2, "tolerancia_control_puntuacion": 0.0001}
 
 
+def gold_csv_hash(path):
+    """Huella del CSV Gold: solo normaliza los bytes CRLF a LF."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def partitions(rows):
     themes = [r["tema_id"] for r in rows]
     if len(set(themes)) != len(themes) or len({r["sha256"] for r in rows}) != len(rows):
@@ -67,7 +72,7 @@ def construct(gold, output=OUTPUT, local=LOCAL):
                 "comparacion_ampliacion": "Mismo test nuevo ajeno a ambos perfiles; inicial solo datos anteriores, ampliado incorpora productores nuevos de desarrollo.",
                 "datos_iniciales": 28, "productores_iniciales": 2,
                 "datos_actuales": len(rows), "productores_actuales": len({r['artista'] for r in rows}),
-                "hash_gold": datos.file_hash(gold / "descriptores_corpus.csv"),
+                "hash_gold": gold_csv_hash(gold / "descriptores_corpus.csv"),
                 "escuchas_realizadas": 0}
     # El protocolo y asignaciones se escriben antes de generar alteraciones o puntuar test.
     write_json(output / "protocolo.json", protocol)
