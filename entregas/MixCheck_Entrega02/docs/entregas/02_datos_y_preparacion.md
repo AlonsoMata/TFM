@@ -3,6 +3,8 @@
 
 **Alonso Mata · Máster EVOLVE**
 
+Esta memoria describe el cierre de la Entrega 02. La [Entrega 03](03_machine_learning.md) documenta la adquisición posterior de 24 canciones objetivo y 4 referencias, la adaptación de `etapa` y el experimento ejecutado; los planes de esta memoria deben leerse en ese contexto temporal.
+
 MixCheck Personal ayuda a revisar el **balance tonal de versiones finales estéreo de hip-hop instrumental** antes de publicar. Compara fragmentos con referencias elegidas por el productor y muestra diferencias que merece la pena escuchar. El programa ya calcula energía por bandas, sonoridad, pico verdadero, dinámica e indicadores de control del fragmento. La detección de un refuerzo de graves aplicado de forma controlada queda para la fase de modelado; todavía no está validada.
 
 ### 1. Qué datos necesita el producto
@@ -30,7 +32,7 @@ Como comprobación inicial de viabilidad, las fichas indexadas de [«Window», d
 
 El **objetivo orientativo** es reunir **20–30 canciones distintas para el experimento** y, si hay suficientes pistas comparables, **3–5 canciones adicionales como banco fijo de referencias**. Estas últimas serán ajenas a las canciones de entrenamiento y prueba. El workspace contiene la demo de librosa y una plantilla de manifiesto; todavía no contiene el corpus del piloto. [FUENTES.md](../../data/muestra/FUENTES.md) conserva las atribuciones de la demo y un catálogo previo de candidatos que no equivale a esta selección final.
 
-**Discrepancia pendiente de resolver antes del piloto:** el código solo admite `mezcla`, `master` o `demo` en `etapa`, y la [plantilla actual](../../data/muestra/manifiesto_plantilla.csv) usa `master` y ejemplos de dos estilos. Una versión publicada de FMA no acredita por sí sola que sea un máster. Habrá que adaptar el esquema y su validación para representar esa situación antes de procesar el nuevo corpus; asignar `master` o reutilizar `demo` ocultaría la incertidumbre. Esta actualización documental conserva el código y los manifiestos actuales.
+**Discrepancia identificada en esta entrega:** el validador original solo admitía `mezcla`, `master` o `demo` en `etapa`, y la [plantilla](../../data/muestra/manifiesto_plantilla.csv) usa `master` y ejemplos de dos estilos. Una versión publicada de FMA no acredita por sí sola que sea un máster. La [Entrega 03](03_machine_learning.md#2-datos-de-entrada-y-salida) resuelve la discrepancia añadiendo `publicada` al validador, conservando las categorías anteriores y los manifiestos de muestra. Esta categoría describe el estado de publicación.
 
 ### 3. Uso, privacidad y datos personales
 

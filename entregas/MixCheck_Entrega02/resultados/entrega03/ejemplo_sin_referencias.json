@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "audio_id": "F002_original",
+  "tema_id": "F002",
+  "estado_revision_graves": "sin_referencias_comparables",
+  "delta_energia_grave_pp": null,
+  "n_referencias": 0,
+  "enfoque": "baseline",
+  "puntuacion_refuerzo_experimental": null,
+  "prediccion_refuerzo_experimental": null,
+  "alerta_prioritaria": false,
+  "significado": "Añade referencias de otros temas con el mismo grupo, etapa y sección para poder comparar."
+}

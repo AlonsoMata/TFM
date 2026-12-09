@@ -1,0 +1,93 @@
+{
+  "estrategia": "test_artista_reservado",
+  "modelos": {
+    "baseline": {
+      "f1": 0.75,
+      "precision": 0.6,
+      "recall": 1.0,
+      "tn": 0,
+      "fp": 22,
+      "fn": 0,
+      "tp": 33,
+      "matriz_confusion": [
+        [
+          0,
+          22
+        ],
+        [
+          0,
+          33
+        ]
+      ],
+      "f1_ic95_bootstrap_canciones": [
+        0.75,
+        0.75
+      ]
+    },
+    "logistica": {
+      "f1": 0.7560975609756098,
+      "precision": 0.6326530612244898,
+      "recall": 0.9393939393939394,
+      "tn": 4,
+      "fp": 18,
+      "fn": 2,
+      "tp": 31,
+      "matriz_confusion": [
+        [
+          4,
+          18
+        ],
+        [
+          2,
+          31
+        ]
+      ],
+      "f1_ic95_bootstrap_canciones": [
+        0.7105263157894737,
+        0.8048780487804879
+      ]
+    },
+    "seleccion": {
+      "f1": 0.75,
+      "precision": 0.6,
+      "recall": 1.0,
+      "tn": 0,
+      "fp": 22,
+      "fn": 0,
+      "tp": 33,
+      "matriz_confusion": [
+        [
+          0,
+          22
+        ],
+        [
+          0,
+          33
+        ]
+      ],
+      "f1_ic95_bootstrap_canciones": [
+        0.75,
+        0.75
+      ]
+    },
+    "siempre_refuerzo": {
+      "f1": 0.75,
+      "precision": 0.6,
+      "recall": 1.0,
+      "tn": 0,
+      "fp": 22,
+      "fn": 0,
+      "tp": 33,
+      "matriz_confusion": [
+        [
+          0,
+          22
+        ],
+        [
+          0,
+          33
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "canciones_objetivo": 24,
+  "canciones_referencia": 4,
+  "fragmentos_objetivo": 120,
+  "fragmentos_referencia": 4,
+  "clases": {
+    "0": 48,
+    "1": 72
+  },
+  "solapamiento_temas_banco_objetivos": [],
+  "comparaciones_perdidas": 0,
+  "duplicados_hash": 0,
+  "predictores_no_finitos": 0,
+  "incidencias_silver": 0,
+  "min_cambio_refuerzo_grave_pp": 1.1959979999999995,
+  "max_cambio_control_absoluto_pp": 1.00000000458067e-06,
+  "max_true_peak_dbtp": -5.61,
+  "contexto": {
+    "grupo": "hip_hop_instrumental",
+    "etapa": "publicada",
+    "seccion": "pasaje_instrumental_activo"
+  },
+  "estrategia": "test_artista_reservado",
+  "canciones_evaluadas": 11,
+  "fragmentos_evaluados": 55,
+  "clases_evaluacion": {
+    "0": 22,
+    "1": 33
+  },
+  "canciones_train": 13,
+  "fragmentos_train": 65,
+  "clases_train": {
+    "0": 26,
+    "1": 39
+  },
+  "artistas_train": [
+    "1000 Handz"
+  ],
+  "artistas_test": [
+    "JMHBM"
+  ],
+  "artistas_banco": [
+    "1000 Handz"
+  ],
+  "solapamiento_artistas_train_test": [],
+  "solapamiento_artistas_test_banco": [],
+  "solapamiento_artistas_train_banco": [
+    "1000 Handz"
+  ],
+  "solapamiento_temas_train_test": [],
+  "escuchas_realizadas": 0,
+  "versiones": {
+    "python": "3.13.2",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit_learn": "1.8.0",
+    "ffmpeg": "ffmpeg version 2025-02-20-git-bc1a3bfd2c-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers"
+  }
+}

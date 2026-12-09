@@ -12,7 +12,7 @@ El flujo mide del segundo 10 al 30 de cada grabación. Para el análisis espectr
 
 ## Referencias candidatas para el piloto
 
-Estas fichas sirven para seleccionar el material del piloto. Los audios candidatos todavía no forman parte del manifiesto ni de los resultados publicados en esta entrega. Para pop, rock y hip-hop/rap, el primer paso será localizar archivos autorizados con etapa confirmada. Las fuentes de reggaetón se conservan como opciones para ampliar la cobertura.
+Este catálogo conserva candidatos anteriores a la selección final. Sus fichas no representan el corpus utilizado en la Entrega 03. El piloto final se acota a hip-hop instrumental y se identifica en el apartado siguiente.
 
 | Fuente | Qué ofrece | Uso previsto |
 | --- | --- | --- |
@@ -20,3 +20,13 @@ Estas fichas sirven para seleccionar el material del piloto. Los audios candidat
 | Free Music Archive | Tres instrumentales etiquetados como reggaetón y publicados por 1000 Handz bajo CC BY 4.0. [Bounty](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/bounty/) · [Bloom](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/bloom-3/) · [Agua](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/agua-1/) | Pruebas instrumentales de balance espectral y modificaciones controladas, con atribución. |
 | Mixing Secrets | «El Marinero», de Plan Caliente, con multipista de reggaetón y previsualizaciones de mezclas en MP3. [Ficha del proyecto](https://cambridge-mt.com/ms3/mtk/#PlanCaliente) | Candidato para experimentar con niveles de voz y bajo. La biblioteca pide acordar el permiso de investigación con los colaboradores. [Condiciones](https://www.cambridge-mt.com/ms3/mtk-faq/) |
 | Lanzamientos comerciales | «Lo Que Pasó, Pasó», «Dale Don Dale» y «Pa’ Que Retozen» aparecen en el catálogo español de Qobuz como pistas a la venta. [Barrio Fino](https://www.qobuz.com/es-es/album/barrio-fino-daddy-yankee/aigfwyd7peyub) · [The Last Don](https://www.qobuz.com/es-es/album/the-last-don-don-omar/0065454505872) · [El Abayarde](https://www.qobuz.com/es-es/album/el-abayarde-tego-calderon/nwq69qnhbotuc) | Referencias de escucha para elegir la estética. Qobuz exige autorización de los titulares para usos de sus archivos relacionados con IA. Para incorporarlas al dataset necesitaría una vía con permiso para el uso previsto. [Condiciones de Qobuz](https://www.qobuz.com/es-es/legal/terms) |
+
+## Corpus verificado de la Entrega 03
+
+Se descargaron y verificaron **28 canciones publicadas de Free Music Archive**, de 1000 Handz y JMHBM: 24 objetivos y 4 referencias. Cada pista tiene licencia **CC BY 4.0** enlazada en su propia ficha y declaración de carácter instrumental e hip-hop. El [registro de procedencia](piloto/procedencia.csv) conserva artista, título, URL de origen y archivo, enlace de licencia, fecha de consulta, hashes de audio y ficha y validación del fragmento. Se preservan las denominaciones de artista de FMA; JMHBM aparece también como Beat Mekanik en la descripción de varias pistas.
+
+Las referencias fijadas documentalmente antes de generar variantes y evaluar son [«Window»](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/window-1/), [«Transmission»](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/transmission/), [«Fine»](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/fine/) y [«200K»](https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/200k/), todas de 1000 Handz. La selección documental no acredita comparabilidad auditiva de arreglo o timbre; no se ha realizado escucha.
+
+El listado de [candidatas](piloto/candidatas.csv) permite repetir la adquisición y las [incidencias](piloto/incidencias_adquisicion.csv) explican diez descartes. Los MP3 originales, las fichas completas y las variantes WAV quedan localmente en `data/privado/piloto/`. Las modificaciones aplicadas se registran por separado con sus parámetros y hashes; el manifiesto conserva la procedencia de cada versión. La atribución y la indicación de cambios se mantienen conforme a [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
+
+La [memoria de Machine Learning](../../docs/entregas/03_machine_learning.md) enlaza el Gold del piloto, la separación por canciones y productor, los resultados y el contrato de salida. La demo de librosa permanece separada del corpus y de su evaluación.

@@ -1,0 +1,37 @@
+{
+  "inventario": {
+    "filas": 3,
+    "coincide_muestra": true
+  },
+  "validacion": {
+    "filas": 0,
+    "coincide_muestra": true
+  },
+  "descriptores": {
+    "filas": 3,
+    "coincide_muestra": true
+  },
+  "comparaciones": {
+    "filas": 1,
+    "coincide_muestra": true
+  },
+  "valores": {
+    "audio_id": "D001",
+    "tema_id": "T001",
+    "grupo": "demo_tecnica",
+    "etapa": "demo",
+    "seccion": "fragmento",
+    "n_referencias": "2",
+    "referencia_ids": "D002|D003",
+    "delta_lufs_i": "1.75",
+    "delta_true_peak_dbtp": "2.705",
+    "delta_cresta_db": "-0.40531",
+    "delta_rango_rms_db": "1.620034",
+    "delta_energia_subgrave_pp": "7.067445",
+    "delta_energia_grave_pp": "47.819939",
+    "delta_energia_medio_bajo_pp": "-29.554706",
+    "delta_energia_medio_pp": "-23.457361",
+    "delta_energia_presencia_pp": "-1.12751",
+    "delta_energia_agudo_pp": "-0.747807"
+  }
+}

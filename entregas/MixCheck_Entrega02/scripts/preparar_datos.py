@@ -200,8 +200,8 @@ def validate_entry(row, id_counts):
         raise ValueError("audio_id repetido")
     if row["rol"] not in {"objetivo", "referencia"}:
         raise ValueError("rol debe ser objetivo o referencia")
-    if row["etapa"] not in {"mezcla", "master", "demo"}:
-        raise ValueError("etapa debe ser mezcla, master o demo")
+    if row["etapa"] not in {"mezcla", "master", "demo", "publicada"}:
+        raise ValueError("etapa debe ser mezcla, master, demo o publicada")
     start = float(row["inicio_s"])
     if not math.isfinite(start) or start < 0:
         raise ValueError("inicio_s debe ser finito y no negativo")
