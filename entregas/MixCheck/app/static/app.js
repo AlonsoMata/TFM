@@ -168,6 +168,23 @@ function renderPassage(id) {
       const card=document.createElement('div'); card.className='metric-card'; card.dataset.metric=key;
       card.innerHTML=`<h3>${label}</h3><div class="metric-value">${fmt(p.metricas[key],key==='true_peak_dbtp')} <span>${unit}</span></div>`;
       addMetricHelp(card.querySelector('h3'),label,METRIC_HELP[key],card);
+      const comparison=p.diferencias[key];
+      if(comparison) {
+        const reference=document.createElement('dl');
+        reference.className='metric-reference';
+        const showSign=key==='true_peak_dbtp';
+        const values=[
+          ['Mediana del perfil', fmt(comparison.mediana_perfil,showSign)+' '+unit],
+          ['Rango P05–P95', fmt(comparison.p05_perfil,showSign)+' a '+fmt(comparison.p95_perfil,showSign)+' '+unit],
+          ['Diferencia', fmt(comparison.delta,true)+' '+comparison.unidad_delta]
+        ];
+        for(const [name,value] of values) {
+          const term=document.createElement('dt'), definition=document.createElement('dd');
+          term.textContent=name; definition.textContent=value;
+          reference.append(term,definition);
+        }
+        card.append(reference);
+      }
       $('context').append(card);
     }
   }

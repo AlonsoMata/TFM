@@ -20,3 +20,5 @@ Pruebas, sin arrancar manualmente el servicio:
 La [captura de la aplicación funcional](assets/mvp_funcional_sintetico.png) y la [verificación de navegador](verificacion_navegador.json) usan una señal sintética estéreo nueva de 40,2 s. Sirven como prueba del recorrido, no como ejemplo de calidad musical ni como ampliación del corpus.
 
 Con un resultado válido, **Escuchar pasaje** reproduce solo su intervalo de 20 segundos en el navegador. Cambiar de pasaje detiene la reproducción. Las ayudas de las métricas aparecen al pasar el ratón o enfocar su botón «?». Si el navegador no puede decodificar el archivo para reproducirlo, el análisis se conserva.
+
+Las cuatro tarjetas de contexto muestran la mediana, el rango P05–P95 y la diferencia cuando hay perfil comparable. Las diferencias de sonoridad se expresan en LU y las de pico y dinámica en dB. En las etapas sin comparación se conserva el valor medido. Para probar Mahalanobis, usa una versión publicada ajena al ajuste y la calibración, marca «Incluir detalle experimental» antes de analizar y abre el detalle del pasaje.

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -52,6 +53,11 @@ def main():
                     expect(page.locator('#analyze')).to_be_enabled()
                     expect(page.locator('#bands tr')).to_have_count(6)
                     expect(page.locator('.metric-card')).to_have_count(4)
+                    expect(page.locator('.metric-reference')).to_have_count(4)
+                    loudness=page.locator('.metric-card[data-metric="lufs_i"]')
+                    expect(loudness).to_contain_text('Mediana del perfil')
+                    expect(loudness).to_contain_text('Rango P05–P95')
+                    expect(loudness.locator('dd').last).to_have_text(re.compile(r'[+−]\d+,\d{2} LU$'))
                     expect(page.locator('#experimental')).to_be_hidden()
                     assert len(requests)==1, requests
                     tooltip=page.get_by_role('tooltip')
@@ -87,6 +93,8 @@ def main():
                     page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
                     expect(page.locator('#passage-notice')).to_contain_text('Contexto no comparable')
                     assert page.locator('#bands td:nth-child(4)').all_text_contents() == ['—']*6
+                    expect(page.locator('.metric-card')).to_have_count(4)
+                    expect(page.locator('.metric-reference')).to_have_count(0)
                     page.locator('#stage').select_option('publicada')
                     page.locator('.passage-start').nth(1).fill('39')
                     page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
@@ -104,7 +112,7 @@ def main():
         evidence={'tipo':'Interfaz real en navegador, además de las pruebas de API', 'audio':'Sintético nuevo, 40,2 s; no es evidencia musical',
                   'dos_pasajes_y_cambio_sin_recalculo':True,'agregar_quitar':True,'formulario_conservado_y_bloqueado':True,
                   'escucha_limitada_y_detenida_al_cambiar_pasaje':True,'ayudas_por_raton_y_teclado':True,
-                  'experimental_explicito':True,'contexto_no_comparable':True,'resultado_parcial':True,
+                  'comparacion_del_contexto_y_ausencia_fuera_del_perfil':True,'experimental_explicito':True,'contexto_no_comparable':True,'resultado_parcial':True,
                   'error_simulado_sin_resultados_antiguos':True,'errores_javascript':errors,'perfil_version':manifest['version']}
         args.evidencia.parent.mkdir(parents=True,exist_ok=True)
         args.evidencia.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
