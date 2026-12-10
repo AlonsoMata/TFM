@@ -23,3 +23,12 @@ Quedan sin poder verificarse contra la rúbrica: lista exacta de ítems, dimensi
 - **Automatización:** una ejecución concreta de GitHub Actions y su artefacto. El workflow puede prepararse y las pruebas pueden pasar localmente antes de que exista esa ejecución; su estado se debe consultar en el enlace remoto.
 
 La evidencia local de navegador incluye la versión exacta del perfil. Las métricas históricas de ambos experimentos, las memorias 02–04, el contrato y sus informes se conservan como fuentes, no se reescriben para la demo.
+
+## Verificaciones realizadas el 10 de diciembre de 2026
+
+| Comprobación | Resultado y alcance |
+| --- | --- |
+| Suite local | [40 pruebas, cero fallos, cero errores ni omitidos](verificacion_local.json). Incluye las 25 anteriores, API/CLI/FFmpeg real y verificación de Gold. |
+| Interfaz en Chrome | [Recorrido correcto y sin errores JavaScript](verificacion_navegador.json). Archivo sintético nuevo; las respuestas de error de interfaz se simulan explícitamente. |
+| Clon limpio desde GitHub | [Arranque PowerShell y tres análisis correctos](verificacion_clon_limpio.json), desde `7a99e1b`: sin entorno ni datos privados previos, con modos descriptivo, experimental y etapa mezcla. El ajuste posterior a ese commit solo fija el sistema de CI y su documentación; el código de aplicación comprobado es el mismo. |
+| CI remota | [GitHub Actions, ejecución 48562052226](https://github.com/AlonsoMata/TFM/actions/runs/48562052226), **correcta** sobre `75a90ea`: 40 tests, perfil desde Gold, interfaz Chromium y conservación de evidencias. [Resumen comprobado](verificacion_ci.json). Artefacto `mixcheck-verificacion` con JSON y captura. El commit posterior solo incorpora el cierre documental. |

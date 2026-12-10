@@ -78,7 +78,7 @@ Para volver a una versión anterior **ya verificada y compatible con la evaluaci
 .\.venv-mvp\Scripts\python.exe scripts/iniciar_mvp.py --perfil-version ampliado-IDENTIFICADOR
 ```
 
-Sustituye `ampliado-IDENTIFICADOR` por un valor real de `listar`. La carga comprueba huella, contrato y equivalencia con la evidencia; una versión incompatible o manipulada se rechaza. Si cambió la evaluación o el código de cálculo de forma incompatible, vuelve también a la revisión correspondiente del repositorio. Para regenerar un artefacto dañado sin tocar su carpeta, se puede preparar un registro separado con `--registro data/privado/mvp/recuperacion`; conserva el original para diagnosticarlo. La demo normal utiliza el registro por defecto.
+Sustituye `ampliado-IDENTIFICADOR` por un valor real de `listar`. La carga comprueba huella, contrato y equivalencia con la evidencia; una versión incompatible o manipulada se rechaza. Si cambió la evaluación o el código de cálculo de forma incompatible, vuelve también a la revisión correspondiente del repositorio. Para regenerar un artefacto dañado sin tocar su carpeta, se puede preparar un registro separado con `--registro data/privado/mvp/recuperacion`. Guarda la carpeta dañada aparte para diagnosticarla y copia la carpeta de versión recuperada, con su manifiesto, al registro por defecto antes de arrancar: la carga volverá a verificarla. No se conserva un pickle sin su manifiesto.
 
 ## Pruebas y automatización
 
@@ -105,7 +105,7 @@ La prueba carga un archivo nuevo con el control de archivo, añade y quita filas
 
 El [workflow en la raíz](../../../../.github/workflows/mixcheck-mvp.yml) instala Python 3.13, los requisitos, FFmpeg y Chromium en **Ubuntu 24.04**, fijado para mantener la compatibilidad con la versión de Playwright del proyecto. Ejecuta preflight, suite, reconstrucción en `$RUNNER_TEMP`, comprobación del perfil e interfaz. Publica JSON de verificación y captura como artefacto `mixcheck-verificacion`. **No necesita originales de FMA.** Los cambios solo de esta documentación o del README no disparan otra ejecución en `push`; el workflow también admite ejecución manual y revisión de PR.
 
-Una ejecución local no acredita CI. Las ejecuciones remotas se consultan en [Actions de MVP](https://github.com/AlonsoMata/TFM/actions?query=branch%3AMVP); las evidencias concretas disponibles se enumeran en [evidencias.md](evidencias.md).
+Una ejecución local no acredita CI. El cierre cuenta con [40 pruebas locales correctas](verificacion_local.json), [interfaz en Chrome](verificacion_navegador.json), [arranque real desde clon HTTPS limpio](verificacion_clon_limpio.json) y [CI remota correcta sobre 75a90ea](https://github.com/AlonsoMata/TFM/actions/runs/48562052226), con su [resumen verificable](verificacion_ci.json). El commit de cierre posterior solo documenta estas evidencias y no cambia el código de aplicación probado. Las demás ejecuciones se consultan en [Actions de MVP](https://github.com/AlonsoMata/TFM/actions?query=branch%3AMVP).
 
 ## Diagnóstico local
 
