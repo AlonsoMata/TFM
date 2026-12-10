@@ -1,0 +1,5 @@
+modelo,tn,fp,fn,tp
+baseline,0,22,0,33
+logistica,4,18,2,31
+seleccion,0,22,0,33
+siempre_refuerzo,0,22,0,33

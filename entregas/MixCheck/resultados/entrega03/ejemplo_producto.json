@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "audio_id": "F002_original",
+  "tema_id": "F002",
+  "estado_revision_graves": "comparacion_descriptiva",
+  "delta_energia_grave_pp": 5.10434,
+  "n_referencias": 4,
+  "enfoque": "baseline",
+  "puntuacion_refuerzo_experimental": null,
+  "prediccion_refuerzo_experimental": 1,
+  "alerta_prioritaria": false,
+  "significado": "Comparación descriptiva para escuchar. El detector experimental no ha demostrado utilidad para priorizar alertas ni acredita exceso de graves percibido."
+}

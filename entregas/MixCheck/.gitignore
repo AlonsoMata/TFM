@@ -1,0 +1,6 @@
+.venv/
+.venv-mvp/
+__pycache__/
+data/privado/
+data/raw/
+data/procesado/

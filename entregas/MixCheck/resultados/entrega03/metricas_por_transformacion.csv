@@ -1,0 +1,7 @@
+modelo,tipo,fragmentos,f1,precision,recall,tn,fp,fn,tp
+baseline,original,11,0.0,0.0,0.0,0,11,0,0
+baseline,refuerzo,33,1.0,1.0,1.0,0,0,0,33
+baseline,volumen,11,0.0,0.0,0.0,0,11,0,0
+logistica,original,11,0.0,0.0,0.0,2,9,0,0
+logistica,refuerzo,33,0.96875,1.0,0.9393939393939394,0,0,2,31
+logistica,volumen,11,0.0,0.0,0.0,2,9,0,0

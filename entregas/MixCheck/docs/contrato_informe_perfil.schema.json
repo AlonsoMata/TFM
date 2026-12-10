@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MixCheck · informe de pasajes frente a un perfil empírico",
+  "type": "object",
+  "required": ["schema_version", "archivo", "sha256", "etapa_declarada", "grupo_declarado", "perfil", "modo", "pasajes", "orden_escucha_sugerido"],
+  "properties": {
+    "schema_version": {"const": 2},
+    "archivo": {"type": "string"},
+    "sha256": {"type": ["string", "null"]},
+    "etapa_declarada": {"type": "string"},
+    "grupo_declarado": {"type": "string"},
+    "perfil": {
+      "type": "object",
+      "required": ["nombre", "etapa", "canciones_ajuste", "productores_ajuste"],
+      "properties": {"nombre": {"type": "string"}, "etapa": {"const": "publicada"}, "canciones_ajuste": {"type": "integer", "minimum": 0}, "productores_ajuste": {"type": "integer", "minimum": 0}}
+    },
+    "modo": {"enum": ["descriptivo", "experimental"]},
+    "sample_rate_hz": {"type": "integer"},
+    "canales": {"const": 2},
+    "codec": {"type": "string"},
+    "orden_escucha_sugerido": {"type": ["array", "null"], "items": {"type": "string"}},
+    "pasajes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["pasaje_id", "nombre", "inicio_s", "duracion_s", "fin_s", "estado", "motivo", "metricas", "diferencias", "baseline", "puntuacion_ml", "marca_ml", "metricas_a_escuchar"],
+        "properties": {
+          "pasaje_id": {"type": "string"}, "nombre": {"type": "string", "minLength": 1},
+          "inicio_s": {"type": ["number", "null"]}, "duracion_s": {"const": 20}, "fin_s": {"type": ["number", "null"]},
+          "estado": {"enum": ["comparacion_valida", "audio_invalido", "sin_perfil_disponible", "sin_perfil_comparable", "audio_del_ajuste"]},
+          "motivo": {"type": ["string", "null"]},
+          "metricas": {"type": "object", "additionalProperties": {"type": "number"}},
+          "diferencias": {
+            "type": "object",
+            "additionalProperties": {"type": "object", "required": ["mediana_perfil", "p05_perfil", "p95_perfil", "delta", "unidad_delta"], "properties": {"mediana_perfil": {"type": "number"}, "p05_perfil": {"type": "number"}, "p95_perfil": {"type": "number"}, "delta": {"type": "number"}, "unidad_delta": {"enum": ["pp", "LU", "dB"]}}}
+          },
+          "baseline": {"type": ["object", "null"], "required": ["desviacion_maxima", "umbral_calibrado", "marca_empirica"], "properties": {"desviacion_maxima": {"type": "number"}, "umbral_calibrado": {"type": "number"}, "marca_empirica": {"type": "boolean"}}},
+          "puntuacion_ml": {"type": ["number", "null"], "minimum": 0},
+          "marca_ml": {"type": ["boolean", "null"]},
+          "metricas_a_escuchar": {"type": "array", "items": {"type": "string"}}
+        },
+        "allOf": [
+          {"if": {"properties": {"estado": {"enum": ["audio_invalido", "sin_perfil_disponible", "sin_perfil_comparable"]}}}, "then": {"properties": {"baseline": {"const": null}, "puntuacion_ml": {"const": null}, "marca_ml": {"const": null}, "diferencias": {"maxProperties": 0}}}},
+          {"if": {"properties": {"estado": {"const": "audio_invalido"}}}, "then": {"properties": {"metricas": {"maxProperties": 0}, "motivo": {"type": "string"}}}}
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "schema_version": 2,
+  "archivo": "F019.mp3",
+  "sha256": "b7583474f4916a5e9735dcd0de9920d195fd8f0bfeaf43d2dae91557e244f8c6",
+  "etapa_declarada": "publicada",
+  "grupo_declarado": "hip_hop_instrumental",
+  "perfil": {
+    "id": "tecnico_5_canciones",
+    "nombre": "hip-hop instrumental · versiones publicadas",
+    "etapa": "publicada",
+    "grupo": "hip_hop_instrumental",
+    "canciones_ajuste": 3,
+    "productores_ajuste": 2,
+    "canciones_calibracion": 2,
+    "productores_calibracion": 1,
+    "mostrar_ml": false,
+    "validacion": "comprobacion_tecnica",
+    "interpretacion": "Rangos empíricos del corpus; no son estándares de industria ni notas de calidad."
+  },
+  "modo": "descriptivo",
+  "pasajes": [
+    {
+      "pasaje_id": "62d1f35a49a4af22",
+      "nombre": "Pasaje A",
+      "inicio_s": 30,
+      "duracion_s": 20,
+      "fin_s": 50,
+      "estado": "comparacion_valida",
+      "motivo": null,
+      "metricas": {
+        "duracion_s": 20.0,
+        "bloques_activos_pct": 100.0,
+        "muestras_cerca_fs_pct": 0.0,
+        "lufs_i": -14.19,
+        "true_peak_dbtp": -1.75,
+        "cresta_db": 14.004916899747958,
+        "rango_rms_db": 9.14063495184079,
+        "energia_subgrave_pct": 33.15937585659809,
+        "energia_grave_pct": 42.41254132684463,
+        "energia_medio_bajo_pct": 4.678235759557116,
+        "energia_medio_pct": 12.227113632422894,
+        "energia_presencia_pct": 6.858826291126079,
+        "energia_agudo_pct": 0.6639071334511794
+      },
+      "diferencias": {
+        "energia_subgrave_pct": {
+          "mediana_perfil": 73.98024361789966,
+          "p05_perfil": 56.818097440076926,
+          "p95_perfil": 92.00509536833823,
+          "delta": -40.82086776130157,
+          "unidad_delta": "pp"
+        },
+        "energia_grave_pct": {
+          "mediana_perfil": 22.29958877998993,
+          "p05_perfil": 6.1145633549457585,
+          "p95_perfil": 23.468273685401556,
+          "delta": 20.112952546854704,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_bajo_pct": {
+          "mediana_perfil": 1.2908319082885484,
+          "p05_perfil": 0.5621153871681277,
+          "p95_perfil": 7.31661909212091,
+          "delta": 3.3874038512685676,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_pct": {
+          "mediana_perfil": 1.2488791153904446,
+          "p05_perfil": 0.6748853203821386,
+          "p95_perfil": 9.676935306931089,
+          "delta": 10.97823451703245,
+          "unidad_delta": "pp"
+        },
+        "energia_presencia_pct": {
+          "mediana_perfil": 0.3862883142877317,
+          "p05_perfil": 0.36796159842161313,
+          "p95_perfil": 1.7435644403460402,
+          "delta": 6.472537976838348,
+          "unidad_delta": "pp"
+        },
+        "energia_agudo_pct": {
+          "mediana_perfil": 0.7941682641436866,
+          "p05_perfil": 0.2753789707441146,
+          "p95_perfil": 0.9765100351234802,
+          "delta": -0.13026113069250722,
+          "unidad_delta": "pp"
+        },
+        "lufs_i": {
+          "mediana_perfil": -8.83,
+          "p05_perfil": -12.655,
+          "p95_perfil": -8.326,
+          "delta": -5.359999999999999,
+          "unidad_delta": "LU"
+        },
+        "true_peak_dbtp": {
+          "mediana_perfil": 1.16,
+          "p05_perfil": -0.631,
+          "p95_perfil": 1.196,
+          "delta": -2.91,
+          "unidad_delta": "dB"
+        },
+        "cresta_db": {
+          "mediana_perfil": 8.66695133848058,
+          "p05_perfil": 6.859804413608364,
+          "p95_perfil": 12.40053345641234,
+          "delta": 5.337965561267378,
+          "unidad_delta": "dB"
+        },
+        "rango_rms_db": {
+          "mediana_perfil": 11.485855067138308,
+          "p05_perfil": 6.626359634447038,
+          "p95_perfil": 22.39769564124743,
+          "delta": -2.3452201152975185,
+          "unidad_delta": "dB"
+        }
+      },
+      "baseline": {
+        "desviacion_maxima": 12.945075953676696,
+        "umbral_calibrado": 13.571719301203007,
+        "marca_empirica": false
+      },
+      "puntuacion_ml": null,
+      "marca_ml": null,
+      "metricas_a_escuchar": [
+        "energia_presencia_pct",
+        "energia_medio_pct",
+        "energia_grave_pct"
+      ]
+    },
+    {
+      "pasaje_id": "6275f60232794463",
+      "nombre": "Pasaje B",
+      "inicio_s": 60,
+      "duracion_s": 20,
+      "fin_s": 80,
+      "estado": "comparacion_valida",
+      "motivo": null,
+      "metricas": {
+        "duracion_s": 20.0,
+        "bloques_activos_pct": 100.0,
+        "muestras_cerca_fs_pct": 0.0,
+        "lufs_i": -13.96,
+        "true_peak_dbtp": -2.48,
+        "cresta_db": 12.779534178296236,
+        "rango_rms_db": 9.110155800805657,
+        "energia_subgrave_pct": 32.09835506049214,
+        "energia_grave_pct": 43.96768601530338,
+        "energia_medio_bajo_pct": 4.588565418501681,
+        "energia_medio_pct": 12.718588026831418,
+        "energia_presencia_pct": 5.959777527386091,
+        "energia_agudo_pct": 0.6670279514852822
+      },
+      "diferencias": {
+        "energia_subgrave_pct": {
+          "mediana_perfil": 73.98024361789966,
+          "p05_perfil": 56.818097440076926,
+          "p95_perfil": 92.00509536833823,
+          "delta": -41.88188855740752,
+          "unidad_delta": "pp"
+        },
+        "energia_grave_pct": {
+          "mediana_perfil": 22.29958877998993,
+          "p05_perfil": 6.1145633549457585,
+          "p95_perfil": 23.468273685401556,
+          "delta": 21.66809723531345,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_bajo_pct": {
+          "mediana_perfil": 1.2908319082885484,
+          "p05_perfil": 0.5621153871681277,
+          "p95_perfil": 7.31661909212091,
+          "delta": 3.297733510213133,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_pct": {
+          "mediana_perfil": 1.2488791153904446,
+          "p05_perfil": 0.6748853203821386,
+          "p95_perfil": 9.676935306931089,
+          "delta": 11.469708911440973,
+          "unidad_delta": "pp"
+        },
+        "energia_presencia_pct": {
+          "mediana_perfil": 0.3862883142877317,
+          "p05_perfil": 0.36796159842161313,
+          "p95_perfil": 1.7435644403460402,
+          "delta": 5.57348921309836,
+          "unidad_delta": "pp"
+        },
+        "energia_agudo_pct": {
+          "mediana_perfil": 0.7941682641436866,
+          "p05_perfil": 0.2753789707441146,
+          "p95_perfil": 0.9765100351234802,
+          "delta": -0.12714031265840442,
+          "unidad_delta": "pp"
+        },
+        "lufs_i": {
+          "mediana_perfil": -8.83,
+          "p05_perfil": -12.655,
+          "p95_perfil": -8.326,
+          "delta": -5.130000000000001,
+          "unidad_delta": "LU"
+        },
+        "true_peak_dbtp": {
+          "mediana_perfil": 1.16,
+          "p05_perfil": -0.631,
+          "p95_perfil": 1.196,
+          "delta": -3.6399999999999997,
+          "unidad_delta": "dB"
+        },
+        "cresta_db": {
+          "mediana_perfil": 8.66695133848058,
+          "p05_perfil": 6.859804413608364,
+          "p95_perfil": 12.40053345641234,
+          "delta": 4.112582839815657,
+          "unidad_delta": "dB"
+        },
+        "rango_rms_db": {
+          "mediana_perfil": 11.485855067138308,
+          "p05_perfil": 6.626359634447038,
+          "p95_perfil": 22.39769564124743,
+          "delta": -2.375699266332651,
+          "unidad_delta": "dB"
+        }
+      },
+      "baseline": {
+        "desviacion_maxima": 12.130081314010043,
+        "umbral_calibrado": 13.571719301203007,
+        "marca_empirica": false
+      },
+      "puntuacion_ml": null,
+      "marca_ml": null,
+      "metricas_a_escuchar": [
+        "energia_medio_pct",
+        "energia_grave_pct",
+        "energia_presencia_pct"
+      ]
+    }
+  ],
+  "orden_escucha_sugerido": null,
+  "sample_rate_hz": 44100,
+  "canales": 2,
+  "codec": "mp3"
+}

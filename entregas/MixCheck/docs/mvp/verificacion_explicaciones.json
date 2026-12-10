@@ -1,0 +1,20 @@
+{
+  "tipo": "Interfaz real en navegador, además de las pruebas de API",
+  "audio": "Sintético nuevo, 40,2 s; no es evidencia musical",
+  "dos_pasajes_y_cambio_sin_recalculo": true,
+  "agregar_quitar": true,
+  "formulario_conservado_y_bloqueado": true,
+  "escucha_limitada_y_detenida_al_cambiar_pasaje": true,
+  "ayudas_por_raton_y_teclado": true,
+  "comparacion_del_contexto_y_ausencia_fuera_del_perfil": true,
+  "experimental_explicito": true,
+  "contexto_no_comparable": true,
+  "resultado_parcial": true,
+  "referencias_personales_mediana_individual_y_reggaeton": true,
+  "onda_seleccion_arrastrable_teclado_y_escucha_referencia": true,
+  "cercania_relativa_por_banda_y_cambio_de_referencia": true,
+  "explicacion_del_modelo_y_escucha_por_pasaje": true,
+  "error_simulado_sin_resultados_antiguos": true,
+  "errores_javascript": [],
+  "perfil_version": "ampliado-77c6fe7350c3af2f"
+}

@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mockup de escritorio de MixCheck Personal. Ejemplo con datos reales de la Entrega 03; sin integración con el análisis.">
+  <title>MixCheck Personal · Diseño de la Entrega 04</title>
+  <style>
+    :root { color-scheme: light; --ink:#172e2c; --muted:#52635e; --green:#16634e; --mint:#e7f2eb; --line:#d6ded7; --paper:#f5f6f1; --white:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.45 "Segoe UI",Arial,sans-serif; }
+    button,input,select { font:inherit; }
+    button,summary { cursor:pointer; }
+    button:focus-visible,summary:focus-visible,a:focus-visible { outline:3px solid #a34a1a; outline-offset:4px; }
+    button:disabled { cursor:default; opacity:1; }
+    .topbar { height:76px; padding:0 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); background:var(--white); }
+    .brand { display:flex; align-items:center; gap:12px; font-size:22px; font-weight:750; letter-spacing:-.7px; }
+    .brand small { display:block; font-size:11px; font-weight:600; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+    .brandmark { display:flex; gap:4px; align-items:center; justify-content:center; height:40px; width:40px; border-radius:12px; background:var(--green); }
+    .brandmark i { width:3px; border-radius:3px; background:#fff; }
+    .brandmark i:nth-child(1),.brandmark i:nth-child(5) { height:10px; }
+    .brandmark i:nth-child(2),.brandmark i:nth-child(4) { height:19px; }
+    .brandmark i:nth-child(3) { height:28px; }
+    .design-note { text-align:right; font-size:13px; color:var(--muted); }
+    .design-note strong { display:block; font-size:14px; color:var(--ink); }
+    .workspace { display:grid; grid-template-columns:258px minmax(0,1fr); max-width:1440px; margin:auto; }
+    aside { padding:27px 20px; border-right:1px solid var(--line); background:#eef1e9; }
+    .eyebrow { margin:0 0 8px; text-transform:uppercase; letter-spacing:1.6px; font-size:11px; font-weight:750; color:var(--muted); }
+    aside h2 { font-size:19px; margin:0 0 20px; letter-spacing:-.3px; }
+    .file-box { border:1px solid #c8d3c8; background:var(--white); border-radius:12px; padding:16px; }
+    .file-icon { display:inline-grid; place-items:center; width:32px; height:32px; margin-bottom:8px; background:var(--mint); border-radius:8px; color:var(--green); font-size:20px; }
+    .file-box strong { display:block; font-size:18px; }
+    .file-meta { display:block; font-size:13px; color:var(--muted); margin:4px 0 12px; }
+    .secondary { background:var(--white); border:1px solid #bac9bd; color:var(--ink); border-radius:7px; padding:7px 12px; font-size:13px; font-weight:600; }
+    .field-label { display:block; font-size:14px; font-weight:650; margin:20px 0 7px; }
+    select { width:100%; padding:9px 10px; background:var(--white); color:var(--ink); border:1px solid #bac9bd; border-radius:7px; }
+    .hint { margin:7px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .passage-labels,.passage-input { display:grid; grid-template-columns:55px 1fr 47px; align-items:center; gap:8px; }
+    .passage-labels { margin:0 0 6px; font-size:11px; color:var(--muted); }
+    .passage-input { margin:7px 0; }
+    .passage-input input { min-width:0; width:100%; padding:8px 9px; color:var(--ink); background:var(--white); border:1px solid #bac9bd; border-radius:6px; font-size:14px; }
+    .passage-input span { font-size:12px; color:var(--muted); }
+    .add { margin-top:5px; background:none; color:var(--green); border:0; padding:5px 0; font-size:13px; font-weight:650; }
+    .analyze { width:100%; padding:11px; margin-top:19px; background:var(--green); border:0; color:white; border-radius:8px; font-weight:650; }
+    .profile-box { padding-top:21px; margin-top:23px; border-top:1px solid #cbd6c9; }
+    .profile-box strong { display:block; font-size:16px; }
+    .profile-box p { margin:4px 0 10px; font-size:14px; color:var(--muted); }
+    .profile-counts { font-size:12px; line-height:1.8; color:var(--muted); }
+    main { padding:25px 28px 20px; min-width:0; }
+    .report-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    h1 { margin:0; font-size:28px; line-height:1.2; letter-spacing:-.8px; font-weight:700; }
+    .subtitle { margin:7px 0 18px; color:var(--muted); font-size:14px; }
+    .status { background:var(--mint); color:var(--green); border:1px solid #bdd5c5; border-radius:7px; padding:6px 9px; font-size:12px; font-weight:650; white-space:nowrap; margin-top:3px; }
+    .passage-tabs { display:flex; gap:10px; margin-bottom:18px; }
+    .passage-tab { flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--white); border:1px solid var(--line); border-radius:9px; color:var(--muted); padding:11px 15px; text-align:left; }
+    .passage-tab[aria-pressed="true"] { border:2px solid var(--green); padding:10px 14px; color:var(--green); background:#f0f7f1; }
+    .passage-tab strong { font-size:16px; }
+    .passage-tab span { font-size:14px; font-variant-numeric:tabular-nums; }
+    .notice { margin-bottom:16px; padding:13px 15px; background:#fff2db; border-left:4px solid #9a5d19; border-radius:6px; font-size:14px; }
+    .notice strong { display:block; margin-bottom:3px; }
+    .panel { background:var(--white); border:1px solid var(--line); border-radius:13px; overflow:hidden; }
+    .panel-top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:17px 18px 12px; }
+    h2 { margin:0; font-size:20px; letter-spacing:-.4px; }
+    .panel-top p { margin:3px 0 0; font-size:12px; color:var(--muted); }
+    .legend { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px 13px; font-size:11px; color:var(--muted); max-width:260px; }
+    .legend span { display:flex; align-items:center; gap:5px; white-space:nowrap; }
+    .legend-dot { width:8px; height:8px; border-radius:50%; background:var(--green); }
+    .legend-line { width:3px; height:12px; background:var(--ink); }
+    .legend-range { width:17px; height:10px; background:#dce7dc; border:1px solid #aabdaa; }
+    table { border-collapse:collapse; width:100%; table-layout:fixed; font-variant-numeric:tabular-nums; }
+    col.band { width:18%; } col.plot { width:22%; } col.measured { width:14%; } col.median { width:13%; } col.range { width:20%; } col.delta { width:13%; }
+    thead { background:#f6f8f3; color:var(--muted); }
+    th { font-size:11px; font-weight:650; text-align:right; padding:11px 10px; border-top:1px solid #e6ebe3; border-bottom:1px solid #e6ebe3; }
+    th:first-child { text-align:left; padding-left:18px; }
+    th:nth-child(2) { text-align:center; }
+    td { padding:12px 10px; border-bottom:1px solid #edf0e9; text-align:right; font-size:14px; white-space:nowrap; }
+    td:first-child { text-align:left; padding-left:18px; white-space:normal; }
+    .band-name { font-weight:650; display:block; font-size:14px; }
+    .frequency { color:var(--muted); display:block; font-size:11px; }
+    .observed-note { display:block; color:#815018; font-size:10px; font-weight:650; }
+    .measured-value { font-weight:750; color:var(--green); font-size:16px; }
+    .range-value { color:var(--muted); font-size:12px; }
+    .delta-value { font-weight:600; font-size:13px; }
+    .track { height:22px; width:100%; position:relative; border-left:1px solid #d5ded2; border-right:1px solid #d5ded2; background:linear-gradient(to right,transparent 49.5%,#edf0e9 49.5%,#edf0e9 50.5%,transparent 50.5%); }
+    .track:before { content:""; position:absolute; top:10px; left:0; right:0; height:1px; background:#c5d3c7; }
+    .observed-range { position:absolute; top:5px; height:12px; background:#dce7dc; border:1px solid #aabdaa; border-radius:3px; }
+    .median-marker { position:absolute; top:1px; height:20px; width:2px; background:var(--ink); transform:translateX(-1px); }
+    .measured-marker { position:absolute; width:11px; height:11px; top:5px; border-radius:50%; background:var(--green); border:2px solid white; box-shadow:0 0 0 1px var(--green); transform:translateX(-5px); }
+    .scale-labels { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); font-weight:400; margin:0 0 -3px; }
+    .panel-foot { padding:10px 18px; color:var(--muted); font-size:12px; background:#fafbf7; }
+    .context-heading { margin:18px 0 9px; display:flex; gap:10px; align-items:baseline; }
+    .context-heading h2 { font-size:16px; }
+    .context-heading span { font-size:12px; color:var(--muted); }
+    .context-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .metric-card { background:var(--white); border:1px solid var(--line); border-radius:10px; padding:12px; min-height:94px; }
+    .metric-card h3 { margin:0 0 5px; font-size:12px; font-weight:600; color:var(--muted); }
+    .metric-value { font-size:23px; font-weight:700; letter-spacing:-.7px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .metric-value span { font-size:12px; letter-spacing:0; font-weight:500; }
+    .metric-card p { margin:3px 0 0; color:var(--muted); font-size:10px; }
+    .listening { margin-top:15px; background:#e9f1e7; border:1px solid #d1dfce; border-radius:10px; padding:13px 17px; }
+    .listening h2 { font-size:15px; margin:0 0 4px; }
+    .listening p { margin:0; font-size:14px; line-height:1.5; }
+    details { margin-top:13px; border:1px solid var(--line); border-radius:8px; background:var(--white); font-size:12px; color:var(--muted); }
+    summary { padding:10px 13px; font-weight:600; }
+    .experimental-body { padding:0 14px 12px; }
+    .experimental-body p { margin:6px 0; }
+    .experimental-body ul { margin:8px 0; padding-left:20px; }
+    footer { margin-top:11px; font-size:10px; color:var(--muted); display:flex; justify-content:space-between; gap:10px; }
+    footer a { color:var(--green); }
+    [hidden] { display:none !important; }
+    @media (max-width:1100px) { .workspace { min-width:1100px; } .topbar { min-width:1100px; } }
+    @media print { .topbar,.workspace { max-width:none; } body { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div>MixCheck <small>Personal · revisión estéreo</small></div></div>
+    <div class="design-note"><strong>Mockup · datos reales de la Entrega 03</strong>Diseño de escritorio · Entrega 04 · sin integración con el análisis</div>
+  </header>
+  <div class="workspace">
+    <aside aria-label="Preparación del análisis, controles ilustrativos">
+      <p class="eyebrow">01 / Preparación</p><h2>Tu archivo y tus pasajes</h2>
+      <div class="file-box"><span class="file-icon" aria-hidden="true">♪</span><strong id="file-name">N009.mp3</strong><span class="file-meta" id="file-meta"></span><button class="secondary" disabled title="Control ilustrativo: se implementará en el MVP">Cambiar archivo</button></div>
+      <label class="field-label" for="stage">Etapa declarada</label>
+      <select id="stage" disabled aria-describedby="stage-hint"><option value="publicada">Versión publicada</option><option value="mezcla">Mezcla</option><option value="master">Máster acreditado</option><option value="demo">Demo</option></select>
+      <p id="stage-hint" class="hint">La declaras tú. El análisis no deduce la etapa del audio.</p>
+      <div class="field-label">Pasajes de 20 segundos</div>
+      <div class="passage-labels" aria-hidden="true"><span>Nombre</span><span>Inicio (s)</span><span>Fin (s)</span></div>
+      <div class="passage-input"><input aria-label="Nombre del primer pasaje" value="A" readonly><input aria-label="Inicio del primer pasaje en segundos" value="30" readonly><span>50</span></div>
+      <div class="passage-input"><input aria-label="Nombre del segundo pasaje" value="B" readonly><input aria-label="Inicio del segundo pasaje en segundos" value="60" readonly><span>80</span></div>
+      <button class="add" disabled>+ Añadir pasaje</button>
+      <button class="analyze" disabled>Analizar pasajes</button>
+      <p class="hint">Controles ilustrados. El ejemplo ya está calculado; puedes cambiar entre A y B.</p>
+      <section class="profile-box" aria-label="Perfil fijo de comparación"><p class="eyebrow">Perfil fijo</p><strong>Hip-hop instrumental</strong><p>Versiones publicadas</p><div class="profile-counts" id="profile-counts"></div><p class="hint">Observaciones del corpus, sin estándar de calidad.</p></section>
+    </aside>
+    <main>
+      <div class="report-heading"><div><p class="eyebrow">02 / Informe descriptivo</p><h1>Revisión por pasajes</h1><p class="subtitle">Elige un tramo, observa sus diferencias y decide qué escuchar.</p></div><span class="status" id="status">Comparación disponible</span></div>
+      <nav class="passage-tabs" aria-label="Pasaje del informe"><button class="passage-tab" id="tab-A" aria-pressed="true" aria-controls="result"><strong>Pasaje A</strong><span>30–50 s · 20 s</span></button><button class="passage-tab" id="tab-B" aria-pressed="false" aria-controls="result"><strong>Pasaje B</strong><span>60–80 s · 20 s</span></button></nav>
+      <div class="notice" id="notice" role="status" hidden></div>
+      <section id="result" aria-label="Resultado del pasaje seleccionado" aria-live="polite">
+        <div class="panel">
+          <div class="panel-top"><div><h2 id="tonal-title">Balance tonal · pasaje A</h2><p>Energía por banda · misma escala de 0 a 100 %</p></div><div class="legend" id="legend"><span><i class="legend-dot"></i>Medido</span><span><i class="legend-line"></i>Mediana</span><span><i class="legend-range"></i>P05–P95 observado</span></div></div>
+          <table aria-labelledby="tonal-title"><colgroup><col class="band"><col class="plot"><col class="measured"><col class="median"><col class="range"><col class="delta"></colgroup><thead><tr><th scope="col">Banda</th><th scope="col"><span class="scale-labels"><span>0 %</span><span>50 %</span><span>100 %</span></span></th><th scope="col">Medido</th><th scope="col">Mediana</th><th scope="col">P05–P95</th><th scope="col">Δ mediana</th></tr></thead><tbody id="bands"></tbody></table>
+          <div class="panel-foot" id="range-note">Rango observado en 12 canciones de ajuste. No es un objetivo de mezcla. Δ en puntos porcentuales (pp).</div>
+        </div>
+        <div class="context-heading"><h2>Contexto del pasaje</h2><span>Mediciones, sin nota de calidad</span></div><div class="context-grid" id="context"></div>
+        <section class="listening" aria-labelledby="listening-title"><h2 id="listening-title"></h2><p id="listening-text"></p></section>
+        <details id="experimental"><summary>Detalle experimental · atipicidad respecto al corpus</summary><div class="experimental-body"><p>Distancia de Mahalanobis, sin unidades. No es una probabilidad de defecto ni una nota de calidad.</p><ul id="experimental-values"></ul><p id="experimental-order"></p><p>Solo un productor nuevo de prueba; el criterio previo exigía dos. Puntuación y orden ocultos en la salida por defecto.</p></div></details>
+      </section>
+      <footer><span>Ejemplo real E03 · nombres A/B, sin detección de verso o estribillo</span><a id="state-link" href="?ejemplo=sin-perfil-comparable">Ver ejemplo sin comparación</a></footer>
+      <noscript>Activa JavaScript para visualizar las tablas del mockup. La captura PNG está enlazada desde la memoria de la Entrega 04.</noscript>
+    </main>
+  </div>
+  <!-- Instantáneas completas y sin modificar de los tres informes publicados de E03. -->
+  <script type="application/json" id="report-default">{
+  "schema_version": 2,
+  "archivo": "N009.mp3",
+  "sha256": "b5e226ee3c96d58653895b34cc4429b301444447fbb92f750a04628edd4e4528",
+  "etapa_declarada": "publicada",
+  "grupo_declarado": "hip_hop_instrumental",
+  "perfil": {
+    "id": "ampliado",
+    "nombre": "hip-hop instrumental · versiones publicadas",
+    "etapa": "publicada",
+    "grupo": "hip_hop_instrumental",
+    "canciones_ajuste": 12,
+    "productores_ajuste": 3,
+    "canciones_calibracion": 6,
+    "productores_calibracion": 3,
+    "mostrar_ml": false,
+    "validacion": "piloto_exploratorio_sin_etiquetas_perceptivas",
+    "interpretacion": "Rangos empíricos del corpus; no son estándares de industria ni notas de calidad."
+  },
+  "modo": "descriptivo",
+  "pasajes": [
+    {
+      "pasaje_id": "9c666d69aca3a6c6",
+      "nombre": "A",
+      "inicio_s": 30.0,
+      "duracion_s": 20,
+      "fin_s": 50.0,
+      "estado": "comparacion_valida",
+      "motivo": null,
+      "metricas": {
+        "duracion_s": 20.0,
+        "bloques_activos_pct": 100.0,
+        "muestras_cerca_fs_pct": 0.0010416666666666667,
+        "lufs_i": -13.45,
+        "true_peak_dbtp": 0.58,
+        "cresta_db": 14.975064776576227,
+        "rango_rms_db": 11.496828414779277,
+        "energia_subgrave_pct": 23.22406804395121,
+        "energia_grave_pct": 51.59047497782351,
+        "energia_medio_bajo_pct": 19.610301668322272,
+        "energia_medio_pct": 0.7026619812900967,
+        "energia_presencia_pct": 1.5540202697163457,
+        "energia_agudo_pct": 3.3184730588965676
+      },
+      "diferencias": {
+        "energia_subgrave_pct": {
+          "mediana_perfil": 55.94781316291662,
+          "p05_perfil": 15.6742356992799,
+          "p95_perfil": 92.44789458046205,
+          "delta": -32.72374511896541,
+          "unidad_delta": "pp"
+        },
+        "energia_grave_pct": {
+          "mediana_perfil": 23.925881486212937,
+          "p05_perfil": 5.180958808644789,
+          "p95_perfil": 65.19477182947986,
+          "delta": 27.664593491610574,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_bajo_pct": {
+          "mediana_perfil": 3.897048207579183,
+          "p05_perfil": 0.603411791553836,
+          "p95_perfil": 7.92551476626874,
+          "delta": 15.71325346074309,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_pct": {
+          "mediana_perfil": 5.538769035854076,
+          "p05_perfil": 0.48724649213459714,
+          "p95_perfil": 15.61130156092727,
+          "delta": -4.83610705456398,
+          "unidad_delta": "pp"
+        },
+        "energia_presencia_pct": {
+          "mediana_perfil": 1.902732243216395,
+          "p05_perfil": 0.20237220823626892,
+          "p95_perfil": 5.956250404289304,
+          "delta": -0.34871197350004923,
+          "unidad_delta": "pp"
+        },
+        "energia_agudo_pct": {
+          "mediana_perfil": 0.9087534095285625,
+          "p05_perfil": 0.06858980665307973,
+          "p95_perfil": 2.8522448459553207,
+          "delta": 2.409719649368005,
+          "unidad_delta": "pp"
+        },
+        "lufs_i": {
+          "mediana_perfil": -10.065000000000001,
+          "p05_perfil": -13.6245,
+          "p95_perfil": -6.525500000000002,
+          "delta": -3.384999999999998,
+          "unidad_delta": "LU"
+        },
+        "true_peak_dbtp": {
+          "mediana_perfil": -0.07,
+          "p05_perfil": -0.899,
+          "p95_perfil": 1.5694999999999992,
+          "delta": 0.6499999999999999,
+          "unidad_delta": "dB"
+        },
+        "cresta_db": {
+          "mediana_perfil": 10.876199409832955,
+          "p05_perfil": 5.788762966654651,
+          "p95_perfil": 14.214544503783056,
+          "delta": 4.098865366743272,
+          "unidad_delta": "dB"
+        },
+        "rango_rms_db": {
+          "mediana_perfil": 9.967227295858063,
+          "p05_perfil": 4.879039066812298,
+          "p95_perfil": 21.490444761655798,
+          "delta": 1.5296011189212138,
+          "unidad_delta": "dB"
+        }
+      },
+      "baseline": {
+        "desviacion_maxima": 3.538123069121825,
+        "umbral_calibrado": 5.206976659034982,
+        "marca_empirica": false
+      },
+      "puntuacion_ml": null,
+      "marca_ml": null,
+      "metricas_a_escuchar": [
+        "energia_medio_bajo_pct",
+        "energia_agudo_pct",
+        "energia_grave_pct"
+      ]
+    },
+    {
+      "pasaje_id": "04e5feb54defb9ef",
+      "nombre": "B",
+      "inicio_s": 60.0,
+      "duracion_s": 20,
+      "fin_s": 80.0,
+      "estado": "comparacion_valida",
+      "motivo": null,
+      "metricas": {
+        "duracion_s": 20.0,
+        "bloques_activos_pct": 100.0,
+        "muestras_cerca_fs_pct": 0.0010416666666666667,
+        "lufs_i": -12.88,
+        "true_peak_dbtp": 0.44,
+        "cresta_db": 14.801537342545583,
+        "rango_rms_db": 9.981214400976722,
+        "energia_subgrave_pct": 22.028873936064212,
+        "energia_grave_pct": 48.42246648203984,
+        "energia_medio_bajo_pct": 19.351796130062247,
+        "energia_medio_pct": 3.8925966529604348,
+        "energia_presencia_pct": 2.6107373725638117,
+        "energia_agudo_pct": 3.6935294263094574
+      },
+      "diferencias": {
+        "energia_subgrave_pct": {
+          "mediana_perfil": 55.94781316291662,
+          "p05_perfil": 15.6742356992799,
+          "p95_perfil": 92.44789458046205,
+          "delta": -33.9189392268524,
+          "unidad_delta": "pp"
+        },
+        "energia_grave_pct": {
+          "mediana_perfil": 23.925881486212937,
+          "p05_perfil": 5.180958808644789,
+          "p95_perfil": 65.19477182947986,
+          "delta": 24.4965849958269,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_bajo_pct": {
+          "mediana_perfil": 3.897048207579183,
+          "p05_perfil": 0.603411791553836,
+          "p95_perfil": 7.92551476626874,
+          "delta": 15.454747922483065,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_pct": {
+          "mediana_perfil": 5.538769035854076,
+          "p05_perfil": 0.48724649213459714,
+          "p95_perfil": 15.61130156092727,
+          "delta": -1.6461723828936417,
+          "unidad_delta": "pp"
+        },
+        "energia_presencia_pct": {
+          "mediana_perfil": 1.902732243216395,
+          "p05_perfil": 0.20237220823626892,
+          "p95_perfil": 5.956250404289304,
+          "delta": 0.7080051293474168,
+          "unidad_delta": "pp"
+        },
+        "energia_agudo_pct": {
+          "mediana_perfil": 0.9087534095285625,
+          "p05_perfil": 0.06858980665307973,
+          "p95_perfil": 2.8522448459553207,
+          "delta": 2.784776016780895,
+          "unidad_delta": "pp"
+        },
+        "lufs_i": {
+          "mediana_perfil": -10.065000000000001,
+          "p05_perfil": -13.6245,
+          "p95_perfil": -6.525500000000002,
+          "delta": -2.8149999999999995,
+          "unidad_delta": "LU"
+        },
+        "true_peak_dbtp": {
+          "mediana_perfil": -0.07,
+          "p05_perfil": -0.899,
+          "p95_perfil": 1.5694999999999992,
+          "delta": 0.51,
+          "unidad_delta": "dB"
+        },
+        "cresta_db": {
+          "mediana_perfil": 10.876199409832955,
+          "p05_perfil": 5.788762966654651,
+          "p95_perfil": 14.214544503783056,
+          "delta": 3.925337932712628,
+          "unidad_delta": "dB"
+        },
+        "rango_rms_db": {
+          "mediana_perfil": 9.967227295858063,
+          "p05_perfil": 4.879039066812298,
+          "p95_perfil": 21.490444761655798,
+          "delta": 0.01398710511865886,
+          "unidad_delta": "dB"
+        }
+      },
+      "baseline": {
+        "desviacion_maxima": 3.4799158741129372,
+        "umbral_calibrado": 5.206976659034982,
+        "marca_empirica": false
+      },
+      "puntuacion_ml": null,
+      "marca_ml": null,
+      "metricas_a_escuchar": [
+        "energia_medio_bajo_pct",
+        "energia_agudo_pct",
+        "energia_grave_pct"
+      ]
+    }
+  ],
+  "orden_escucha_sugerido": null,
+  "sample_rate_hz": 48000,
+  "canales": 2,
+  "codec": "mp3"
+}</script>
+  <script type="application/json" id="report-experimental">{
+  "schema_version": 2,
+  "archivo": "N009.mp3",
+  "sha256": "b5e226ee3c96d58653895b34cc4429b301444447fbb92f750a04628edd4e4528",
+  "etapa_declarada": "publicada",
+  "grupo_declarado": "hip_hop_instrumental",
+  "perfil": {
+    "id": "ampliado",
+    "nombre": "hip-hop instrumental · versiones publicadas",
+    "etapa": "publicada",
+    "grupo": "hip_hop_instrumental",
+    "canciones_ajuste": 12,
+    "productores_ajuste": 3,
+    "canciones_calibracion": 6,
+    "productores_calibracion": 3,
+    "mostrar_ml": false,
+    "validacion": "piloto_exploratorio_sin_etiquetas_perceptivas",
+    "interpretacion": "Rangos empíricos del corpus; no son estándares de industria ni notas de calidad."
+  },
+  "modo": "experimental",
+  "pasajes": [
+    {
+      "pasaje_id": "9c666d69aca3a6c6",
+      "nombre": "A",
+      "inicio_s": 30.0,
+      "duracion_s": 20,
+      "fin_s": 50.0,
+      "estado": "comparacion_valida",
+      "motivo": null,
+      "metricas": {
+        "duracion_s": 20.0,
+        "bloques_activos_pct": 100.0,
+        "muestras_cerca_fs_pct": 0.0010416666666666667,
+        "lufs_i": -13.45,
+        "true_peak_dbtp": 0.58,
+        "cresta_db": 14.975064776576227,
+        "rango_rms_db": 11.496828414779277,
+        "energia_subgrave_pct": 23.22406804395121,
+        "energia_grave_pct": 51.59047497782351,
+        "energia_medio_bajo_pct": 19.610301668322272,
+        "energia_medio_pct": 0.7026619812900967,
+        "energia_presencia_pct": 1.5540202697163457,
+        "energia_agudo_pct": 3.3184730588965676
+      },
+      "diferencias": {
+        "energia_subgrave_pct": {
+          "mediana_perfil": 55.94781316291662,
+          "p05_perfil": 15.6742356992799,
+          "p95_perfil": 92.44789458046205,
+          "delta": -32.72374511896541,
+          "unidad_delta": "pp"
+        },
+        "energia_grave_pct": {
+          "mediana_perfil": 23.925881486212937,
+          "p05_perfil": 5.180958808644789,
+          "p95_perfil": 65.19477182947986,
+          "delta": 27.664593491610574,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_bajo_pct": {
+          "mediana_perfil": 3.897048207579183,
+          "p05_perfil": 0.603411791553836,
+          "p95_perfil": 7.92551476626874,
+          "delta": 15.71325346074309,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_pct": {
+          "mediana_perfil": 5.538769035854076,
+          "p05_perfil": 0.48724649213459714,
+          "p95_perfil": 15.61130156092727,
+          "delta": -4.83610705456398,
+          "unidad_delta": "pp"
+        },
+        "energia_presencia_pct": {
+          "mediana_perfil": 1.902732243216395,
+          "p05_perfil": 0.20237220823626892,
+          "p95_perfil": 5.956250404289304,
+          "delta": -0.34871197350004923,
+          "unidad_delta": "pp"
+        },
+        "energia_agudo_pct": {
+          "mediana_perfil": 0.9087534095285625,
+          "p05_perfil": 0.06858980665307973,
+          "p95_perfil": 2.8522448459553207,
+          "delta": 2.409719649368005,
+          "unidad_delta": "pp"
+        },
+        "lufs_i": {
+          "mediana_perfil": -10.065000000000001,
+          "p05_perfil": -13.6245,
+          "p95_perfil": -6.525500000000002,
+          "delta": -3.384999999999998,
+          "unidad_delta": "LU"
+        },
+        "true_peak_dbtp": {
+          "mediana_perfil": -0.07,
+          "p05_perfil": -0.899,
+          "p95_perfil": 1.5694999999999992,
+          "delta": 0.6499999999999999,
+          "unidad_delta": "dB"
+        },
+        "cresta_db": {
+          "mediana_perfil": 10.876199409832955,
+          "p05_perfil": 5.788762966654651,
+          "p95_perfil": 14.214544503783056,
+          "delta": 4.098865366743272,
+          "unidad_delta": "dB"
+        },
+        "rango_rms_db": {
+          "mediana_perfil": 9.967227295858063,
+          "p05_perfil": 4.879039066812298,
+          "p95_perfil": 21.490444761655798,
+          "delta": 1.5296011189212138,
+          "unidad_delta": "dB"
+        }
+      },
+      "baseline": {
+        "desviacion_maxima": 3.538123069121825,
+        "umbral_calibrado": 5.206976659034982,
+        "marca_empirica": false
+      },
+      "puntuacion_ml": 1.852789663823243,
+      "marca_ml": false,
+      "metricas_a_escuchar": [
+        "energia_medio_bajo_pct",
+        "energia_agudo_pct",
+        "energia_grave_pct"
+      ]
+    },
+    {
+      "pasaje_id": "04e5feb54defb9ef",
+      "nombre": "B",
+      "inicio_s": 60.0,
+      "duracion_s": 20,
+      "fin_s": 80.0,
+      "estado": "comparacion_valida",
+      "motivo": null,
+      "metricas": {
+        "duracion_s": 20.0,
+        "bloques_activos_pct": 100.0,
+        "muestras_cerca_fs_pct": 0.0010416666666666667,
+        "lufs_i": -12.88,
+        "true_peak_dbtp": 0.44,
+        "cresta_db": 14.801537342545583,
+        "rango_rms_db": 9.981214400976722,
+        "energia_subgrave_pct": 22.028873936064212,
+        "energia_grave_pct": 48.42246648203984,
+        "energia_medio_bajo_pct": 19.351796130062247,
+        "energia_medio_pct": 3.8925966529604348,
+        "energia_presencia_pct": 2.6107373725638117,
+        "energia_agudo_pct": 3.6935294263094574
+      },
+      "diferencias": {
+        "energia_subgrave_pct": {
+          "mediana_perfil": 55.94781316291662,
+          "p05_perfil": 15.6742356992799,
+          "p95_perfil": 92.44789458046205,
+          "delta": -33.9189392268524,
+          "unidad_delta": "pp"
+        },
+        "energia_grave_pct": {
+          "mediana_perfil": 23.925881486212937,
+          "p05_perfil": 5.180958808644789,
+          "p95_perfil": 65.19477182947986,
+          "delta": 24.4965849958269,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_bajo_pct": {
+          "mediana_perfil": 3.897048207579183,
+          "p05_perfil": 0.603411791553836,
+          "p95_perfil": 7.92551476626874,
+          "delta": 15.454747922483065,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_pct": {
+          "mediana_perfil": 5.538769035854076,
+          "p05_perfil": 0.48724649213459714,
+          "p95_perfil": 15.61130156092727,
+          "delta": -1.6461723828936417,
+          "unidad_delta": "pp"
+        },
+        "energia_presencia_pct": {
+          "mediana_perfil": 1.902732243216395,
+          "p05_perfil": 0.20237220823626892,
+          "p95_perfil": 5.956250404289304,
+          "delta": 0.7080051293474168,
+          "unidad_delta": "pp"
+        },
+        "energia_agudo_pct": {
+          "mediana_perfil": 0.9087534095285625,
+          "p05_perfil": 0.06858980665307973,
+          "p95_perfil": 2.8522448459553207,
+          "delta": 2.784776016780895,
+          "unidad_delta": "pp"
+        },
+        "lufs_i": {
+          "mediana_perfil": -10.065000000000001,
+          "p05_perfil": -13.6245,
+          "p95_perfil": -6.525500000000002,
+          "delta": -2.8149999999999995,
+          "unidad_delta": "LU"
+        },
+        "true_peak_dbtp": {
+          "mediana_perfil": -0.07,
+          "p05_perfil": -0.899,
+          "p95_perfil": 1.5694999999999992,
+          "delta": 0.51,
+          "unidad_delta": "dB"
+        },
+        "cresta_db": {
+          "mediana_perfil": 10.876199409832955,
+          "p05_perfil": 5.788762966654651,
+          "p95_perfil": 14.214544503783056,
+          "delta": 3.925337932712628,
+          "unidad_delta": "dB"
+        },
+        "rango_rms_db": {
+          "mediana_perfil": 9.967227295858063,
+          "p05_perfil": 4.879039066812298,
+          "p95_perfil": 21.490444761655798,
+          "delta": 0.01398710511865886,
+          "unidad_delta": "dB"
+        }
+      },
+      "baseline": {
+        "desviacion_maxima": 3.4799158741129372,
+        "umbral_calibrado": 5.206976659034982,
+        "marca_empirica": false
+      },
+      "puntuacion_ml": 1.6434606171706483,
+      "marca_ml": false,
+      "metricas_a_escuchar": [
+        "energia_medio_bajo_pct",
+        "energia_agudo_pct",
+        "energia_grave_pct"
+      ]
+    }
+  ],
+  "orden_escucha_sugerido": [
+    "9c666d69aca3a6c6",
+    "04e5feb54defb9ef"
+  ],
+  "sample_rate_hz": 48000,
+  "canales": 2,
+  "codec": "mp3"
+}</script>
+  <script type="application/json" id="report-outside">{
+  "schema_version": 2,
+  "archivo": "N009.mp3",
+  "sha256": "b5e226ee3c96d58653895b34cc4429b301444447fbb92f750a04628edd4e4528",
+  "etapa_declarada": "mezcla",
+  "grupo_declarado": "hip_hop_instrumental",
+  "perfil": {
+    "id": "ampliado",
+    "nombre": "hip-hop instrumental · versiones publicadas",
+    "etapa": "publicada",
+    "grupo": "hip_hop_instrumental",
+    "canciones_ajuste": 12,
+    "productores_ajuste": 3,
+    "canciones_calibracion": 6,
+    "productores_calibracion": 3,
+    "mostrar_ml": false,
+    "validacion": "piloto_exploratorio_sin_etiquetas_perceptivas",
+    "interpretacion": "Rangos empíricos del corpus; no son estándares de industria ni notas de calidad."
+  },
+  "modo": "descriptivo",
+  "pasajes": [
+    {
+      "pasaje_id": "9c666d69aca3a6c6",
+      "nombre": "A",
+      "inicio_s": 30.0,
+      "duracion_s": 20,
+      "fin_s": 50.0,
+      "estado": "sin_perfil_comparable",
+      "motivo": "El perfil corresponde a hip-hop instrumental publicado; se conservan las mediciones.",
+      "metricas": {
+        "duracion_s": 20.0,
+        "bloques_activos_pct": 100.0,
+        "muestras_cerca_fs_pct": 0.0010416666666666667,
+        "lufs_i": -13.45,
+        "true_peak_dbtp": 0.58,
+        "cresta_db": 14.975064776576227,
+        "rango_rms_db": 11.496828414779277,
+        "energia_subgrave_pct": 23.22406804395121,
+        "energia_grave_pct": 51.59047497782351,
+        "energia_medio_bajo_pct": 19.610301668322272,
+        "energia_medio_pct": 0.7026619812900967,
+        "energia_presencia_pct": 1.5540202697163457,
+        "energia_agudo_pct": 3.3184730588965676
+      },
+      "diferencias": {},
+      "baseline": null,
+      "puntuacion_ml": null,
+      "marca_ml": null,
+      "metricas_a_escuchar": []
+    },
+    {
+      "pasaje_id": "04e5feb54defb9ef",
+      "nombre": "B",
+      "inicio_s": 60.0,
+      "duracion_s": 20,
+      "fin_s": 80.0,
+      "estado": "sin_perfil_comparable",
+      "motivo": "El perfil corresponde a hip-hop instrumental publicado; se conservan las mediciones.",
+      "metricas": {
+        "duracion_s": 20.0,
+        "bloques_activos_pct": 100.0,
+        "muestras_cerca_fs_pct": 0.0010416666666666667,
+        "lufs_i": -12.88,
+        "true_peak_dbtp": 0.44,
+        "cresta_db": 14.801537342545583,
+        "rango_rms_db": 9.981214400976722,
+        "energia_subgrave_pct": 22.028873936064212,
+        "energia_grave_pct": 48.42246648203984,
+        "energia_medio_bajo_pct": 19.351796130062247,
+        "energia_medio_pct": 3.8925966529604348,
+        "energia_presencia_pct": 2.6107373725638117,
+        "energia_agudo_pct": 3.6935294263094574
+      },
+      "diferencias": {},
+      "baseline": null,
+      "puntuacion_ml": null,
+      "marca_ml": null,
+      "metricas_a_escuchar": []
+    }
+  ],
+  "orden_escucha_sugerido": null,
+  "sample_rate_hz": 48000,
+  "canales": 2,
+  "codec": "mp3"
+}</script>
+  <script>
+    'use strict';
+    const readReport = id => JSON.parse(document.getElementById(id).textContent);
+    const ordinary = readReport('report-default');
+    const exploratory = readReport('report-experimental');
+    const outside = new URLSearchParams(location.search).get('ejemplo') === 'sin-perfil-comparable';
+    const report = outside ? readReport('report-outside') : ordinary;
+    const bandInfo = [
+      ['energia_subgrave_pct','Subgrave','20–60 Hz'], ['energia_grave_pct','Grave','60–250 Hz'],
+      ['energia_medio_bajo_pct','Medios bajos','250–500 Hz'], ['energia_medio_pct','Medios','500–2.000 Hz'],
+      ['energia_presencia_pct','Presencia','2.000–6.000 Hz'], ['energia_agudo_pct','Agudo','6.000–20.000 Hz']
+    ];
+    const format = (n, sign=false) => new Intl.NumberFormat('es-ES', {minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:false, signDisplay:sign?'always':'auto'}).format(n).replace('-', '−');
+    const byId = id => document.getElementById(id);
+    byId('file-name').textContent = report.archivo;
+    byId('file-meta').textContent = `${report.codec.toUpperCase()} · ${report.sample_rate_hz/1000} kHz · ${report.canales} canales`;
+    byId('stage').value = report.etapa_declarada;
+    byId('profile-counts').innerHTML = `${report.perfil.canciones_ajuste} canciones de ajuste · ${report.perfil.productores_ajuste} catálogos<br>${report.perfil.canciones_calibracion} canciones de calibración`;
+    byId('experimental-values').innerHTML = exploratory.pasajes.map(p=>`<li>Pasaje ${p.nombre}: ${format(p.puntuacion_ml)} · ${p.marca_ml?'con marca empírica':'sin marca empírica'}</li>`).join('');
+    const order = exploratory.orden_escucha_sugerido.map(id=>exploratory.pasajes.find(p=>p.pasaje_id===id).nombre).join(' → ');
+    byId('experimental-order').textContent = `Orden del ejemplo experimental: ${order}. No indica cuál suena mejor.`;
+    if(outside) {
+      byId('state-link').textContent='Volver al ejemplo comparable'; byId('state-link').href='?';
+    }
+    function render(name) {
+      const p=report.pasajes.find(p=>p.nombre===name);
+      const comparable=p.estado==='comparacion_valida';
+      const interval=`${p.inicio_s}–${p.fin_s} s`;
+      document.documentElement.dataset.passage=name;
+      document.documentElement.dataset.state=p.estado;
+      for(const tab of document.querySelectorAll('.passage-tab')) tab.setAttribute('aria-pressed',String(tab.id===`tab-${name}`));
+      byId('tonal-title').textContent=`Balance tonal · pasaje ${name} · ${interval}`;
+      byId('legend').hidden=!comparable;
+      byId('notice').hidden=comparable;
+      byId('status').textContent=comparable?'Comparación disponible':'Mediciones disponibles';
+      if(!comparable) byId('notice').innerHTML='<strong>La etapa declarada no es comparable con este perfil.</strong>Se conservan las mediciones. Sin medianas, rangos ni deltas; no hay puntuación ni orden de escucha.';
+      byId('range-note').textContent=comparable?`Rango observado en ${report.perfil.canciones_ajuste} canciones de ajuste. No es un objetivo de mezcla. Δ en puntos porcentuales (pp).`:'Sin comparación: los valores medidos se conservan; una raya (—) significa no disponible, nunca cero.';
+      byId('bands').innerHTML=bandInfo.map(([key,label,frequency])=> {
+        const value=p.metricas[key], d=p.diferencias[key];
+        const above=d && value>d.p95_perfil, below=d && value<d.p05_perfil;
+        const note=above?'Sobre P95 observado':below?'Bajo P05 observado':'';
+        const track=comparable?`<span class="observed-range" style="left:${d.p05_perfil}%;width:${d.p95_perfil-d.p05_perfil}%"></span><span class="median-marker" style="left:${d.mediana_perfil}%"></span>`:'';
+        return `<tr data-metric="${key}" data-value="${value}"><td><span class="band-name">${label}</span><span class="frequency">${frequency}</span>${note?`<span class="observed-note">${note}</span>`:''}</td><td><div class="track" aria-hidden="true">${track}<span class="measured-marker" style="left:${value}%"></span></div></td><td class="measured-value">${format(value)} %</td><td>${d?format(d.mediana_perfil)+' %':'—'}</td><td class="range-value">${d?format(d.p05_perfil)+'–'+format(d.p95_perfil)+' %':'—'}</td><td class="delta-value">${d?format(d.delta,true)+' pp':'—'}</td></tr>`;
+      }).join('');
+      const context=[['lufs_i','Sonoridad integrada','LUFS','En este tramo de 20 s'],['true_peak_dbtp','Pico verdadero','dBTP','Medido sobre el archivo publicado'],['cresta_db','Factor de cresta','dB','Relación entre pico y RMS'],['rango_rms_db','Rango RMS','dB','Variación de nivel entre bloques']];
+      byId('context').innerHTML=context.map(([key,label,unit,note])=>`<div class="metric-card" data-metric="${key}" data-value="${p.metricas[key]}"><h3>${label}</h3><div class="metric-value">${format(p.metricas[key],key==='true_peak_dbtp')} <span>${unit}</span></div><p>${note}</p></div>`).join('');
+      byId('listening-title').textContent=`Qué escuchar · pasaje ${name}, ${interval}`;
+      const mid=p.diferencias.energia_medio_bajo_pct;
+      byId('listening-text').textContent=comparable?`Los medios bajos (250–500 Hz) reúnen ${format(p.metricas.energia_medio_bajo_pct)} % de energía: ${format(mid.delta,true)} pp respecto a la mediana. Escucha este tramo y valora si ese balance encaja con tu intención.`:`Puedes escuchar ${interval} y revisar las mediciones. La etapa declarada es mezcla; este perfil contiene versiones publicadas. No se interpreta una diferencia frente al perfil.`;
+      byId('experimental').hidden=!comparable;
+      document.documentElement.dataset.rendered='true';
+    }
+    for (const p of report.pasajes) byId(`tab-${p.nombre}`).addEventListener('click',()=>render(p.nombre));
+    const requested=new URLSearchParams(location.search).get('pasaje');
+    render(report.pasajes.some(p=>p.nombre===requested)?requested:'A');
+  </script>
+</body>
+</html>

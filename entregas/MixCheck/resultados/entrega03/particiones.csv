@@ -1,0 +1,125 @@
+audio_id,tema_id,artista,particion
+F002_original,F002,JMHBM,test
+F002_volumen,F002,JMHBM,test
+F002_refuerzo_1p5,F002,JMHBM,test
+F002_refuerzo_3,F002,JMHBM,test
+F002_refuerzo_6,F002,JMHBM,test
+F006_original,F006,1000 Handz,train
+F006_volumen,F006,1000 Handz,train
+F006_refuerzo_1p5,F006,1000 Handz,train
+F006_refuerzo_3,F006,1000 Handz,train
+F006_refuerzo_6,F006,1000 Handz,train
+F007_original,F007,1000 Handz,train
+F007_volumen,F007,1000 Handz,train
+F007_refuerzo_1p5,F007,1000 Handz,train
+F007_refuerzo_3,F007,1000 Handz,train
+F007_refuerzo_6,F007,1000 Handz,train
+F008_original,F008,1000 Handz,train
+F008_volumen,F008,1000 Handz,train
+F008_refuerzo_1p5,F008,1000 Handz,train
+F008_refuerzo_3,F008,1000 Handz,train
+F008_refuerzo_6,F008,1000 Handz,train
+F009_original,F009,1000 Handz,train
+F009_volumen,F009,1000 Handz,train
+F009_refuerzo_1p5,F009,1000 Handz,train
+F009_refuerzo_3,F009,1000 Handz,train
+F009_refuerzo_6,F009,1000 Handz,train
+F010_original,F010,1000 Handz,train
+F010_volumen,F010,1000 Handz,train
+F010_refuerzo_1p5,F010,1000 Handz,train
+F010_refuerzo_3,F010,1000 Handz,train
+F010_refuerzo_6,F010,1000 Handz,train
+F017_original,F017,1000 Handz,train
+F017_volumen,F017,1000 Handz,train
+F017_refuerzo_1p5,F017,1000 Handz,train
+F017_refuerzo_3,F017,1000 Handz,train
+F017_refuerzo_6,F017,1000 Handz,train
+F018_original,F018,1000 Handz,train
+F018_volumen,F018,1000 Handz,train
+F018_refuerzo_1p5,F018,1000 Handz,train
+F018_refuerzo_3,F018,1000 Handz,train
+F018_refuerzo_6,F018,1000 Handz,train
+F019_original,F019,JMHBM,test
+F019_volumen,F019,JMHBM,test
+F019_refuerzo_1p5,F019,JMHBM,test
+F019_refuerzo_3,F019,JMHBM,test
+F019_refuerzo_6,F019,JMHBM,test
+F020_original,F020,JMHBM,test
+F020_volumen,F020,JMHBM,test
+F020_refuerzo_1p5,F020,JMHBM,test
+F020_refuerzo_3,F020,JMHBM,test
+F020_refuerzo_6,F020,JMHBM,test
+F021_original,F021,JMHBM,test
+F021_volumen,F021,JMHBM,test
+F021_refuerzo_1p5,F021,JMHBM,test
+F021_refuerzo_3,F021,JMHBM,test
+F021_refuerzo_6,F021,JMHBM,test
+F022_original,F022,JMHBM,test
+F022_volumen,F022,JMHBM,test
+F022_refuerzo_1p5,F022,JMHBM,test
+F022_refuerzo_3,F022,JMHBM,test
+F022_refuerzo_6,F022,JMHBM,test
+F023_original,F023,JMHBM,test
+F023_volumen,F023,JMHBM,test
+F023_refuerzo_1p5,F023,JMHBM,test
+F023_refuerzo_3,F023,JMHBM,test
+F023_refuerzo_6,F023,JMHBM,test
+F024_original,F024,JMHBM,test
+F024_volumen,F024,JMHBM,test
+F024_refuerzo_1p5,F024,JMHBM,test
+F024_refuerzo_3,F024,JMHBM,test
+F024_refuerzo_6,F024,JMHBM,test
+F025_original,F025,JMHBM,test
+F025_volumen,F025,JMHBM,test
+F025_refuerzo_1p5,F025,JMHBM,test
+F025_refuerzo_3,F025,JMHBM,test
+F025_refuerzo_6,F025,JMHBM,test
+F026_original,F026,JMHBM,test
+F026_volumen,F026,JMHBM,test
+F026_refuerzo_1p5,F026,JMHBM,test
+F026_refuerzo_3,F026,JMHBM,test
+F026_refuerzo_6,F026,JMHBM,test
+F027_original,F027,JMHBM,test
+F027_volumen,F027,JMHBM,test
+F027_refuerzo_1p5,F027,JMHBM,test
+F027_refuerzo_3,F027,JMHBM,test
+F027_refuerzo_6,F027,JMHBM,test
+F028_original,F028,JMHBM,test
+F028_volumen,F028,JMHBM,test
+F028_refuerzo_1p5,F028,JMHBM,test
+F028_refuerzo_3,F028,JMHBM,test
+F028_refuerzo_6,F028,JMHBM,test
+F029_original,F029,1000 Handz,train
+F029_volumen,F029,1000 Handz,train
+F029_refuerzo_1p5,F029,1000 Handz,train
+F029_refuerzo_3,F029,1000 Handz,train
+F029_refuerzo_6,F029,1000 Handz,train
+F030_original,F030,1000 Handz,train
+F030_volumen,F030,1000 Handz,train
+F030_refuerzo_1p5,F030,1000 Handz,train
+F030_refuerzo_3,F030,1000 Handz,train
+F030_refuerzo_6,F030,1000 Handz,train
+F031_original,F031,1000 Handz,train
+F031_volumen,F031,1000 Handz,train
+F031_refuerzo_1p5,F031,1000 Handz,train
+F031_refuerzo_3,F031,1000 Handz,train
+F031_refuerzo_6,F031,1000 Handz,train
+F032_original,F032,1000 Handz,train
+F032_volumen,F032,1000 Handz,train
+F032_refuerzo_1p5,F032,1000 Handz,train
+F032_refuerzo_3,F032,1000 Handz,train
+F032_refuerzo_6,F032,1000 Handz,train
+F034_original,F034,1000 Handz,train
+F034_volumen,F034,1000 Handz,train
+F034_refuerzo_1p5,F034,1000 Handz,train
+F034_refuerzo_3,F034,1000 Handz,train
+F034_refuerzo_6,F034,1000 Handz,train
+F038_original,F038,1000 Handz,train
+F038_volumen,F038,1000 Handz,train
+F038_refuerzo_1p5,F038,1000 Handz,train
+F038_refuerzo_3,F038,1000 Handz,train
+F038_refuerzo_6,F038,1000 Handz,train
+F001_referencia,F001,1000 Handz,banco_referencias
+F003_referencia,F003,1000 Handz,banco_referencias
+F004_referencia,F004,1000 Handz,banco_referencias
+F005_referencia,F005,1000 Handz,banco_referencias

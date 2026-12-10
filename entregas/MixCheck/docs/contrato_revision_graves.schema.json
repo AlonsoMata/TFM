@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MixCheck Personal · revisión experimental de graves",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "audio_id", "tema_id", "estado_revision_graves", "delta_energia_grave_pp", "n_referencias", "enfoque", "puntuacion_refuerzo_experimental", "prediccion_refuerzo_experimental", "alerta_prioritaria", "significado"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "audio_id": {"type": "string", "minLength": 1},
+    "tema_id": {"type": "string", "minLength": 1},
+    "estado_revision_graves": {
+      "enum": ["comparacion_descriptiva", "sin_referencias_comparables", "fuera_de_alcance"]
+    },
+    "delta_energia_grave_pp": {"type": ["number", "null"]},
+    "n_referencias": {"type": "integer", "minimum": 0},
+    "enfoque": {"enum": ["baseline", "logistica"]},
+    "puntuacion_refuerzo_experimental": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "prediccion_refuerzo_experimental": {"enum": [0, 1, null]},
+    "alerta_prioritaria": {"const": false},
+    "significado": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"estado_revision_graves": {"enum": ["sin_referencias_comparables", "fuera_de_alcance"]}}},
+      "then": {"properties": {"n_referencias": {"const": 0}, "delta_energia_grave_pp": {"const": null}, "puntuacion_refuerzo_experimental": {"const": null}, "prediccion_refuerzo_experimental": {"const": null}}},
+      "else": {"properties": {"n_referencias": {"minimum": 1}, "delta_energia_grave_pp": {"type": "number"}, "prediccion_refuerzo_experimental": {"enum": [0, 1]}}}
+    },
+    {
+      "if": {"properties": {"enfoque": {"const": "baseline"}}},
+      "then": {"properties": {"puntuacion_refuerzo_experimental": {"const": null}}}
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "canciones_objetivo": 24,
+  "canciones_referencia": 4,
+  "predicciones_verificadas": 55,
+  "metricas_recalculadas": true,
+  "artefacto_reproduce_predicciones": true,
+  "grupos_sin_solapamiento": true,
+  "demo02_coincide": true,
+  "enlaces_y_apartados_correctos": true,
+  "ejemplos_contrato_correctos": true,
+  "archivos_identicos_en_repeticion": [
+    "metricas.json",
+    "seleccion_antes_test.json",
+    "particiones.csv",
+    "folds.json",
+    "busqueda_cv.csv",
+    "predicciones_evaluacion.csv",
+    "errores.csv",
+    "efectos.csv",
+    "ejemplo_producto.json",
+    "ejemplo_sin_referencias.json"
+  ]
+}

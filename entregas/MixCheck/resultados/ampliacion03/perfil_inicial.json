@@ -1,0 +1,128 @@
+{
+  "id": "inicial",
+  "nombre": "hip-hop instrumental · versiones publicadas",
+  "etapa": "publicada",
+  "grupo": "hip_hop_instrumental",
+  "canciones_ajuste": 8,
+  "productores_ajuste": 2,
+  "canciones_calibracion": 4,
+  "productores_calibracion": 2,
+  "temas_ajuste": [
+    "F002",
+    "F003",
+    "F010",
+    "F023",
+    "F026",
+    "F027",
+    "F029",
+    "F038"
+  ],
+  "temas_calibracion": [
+    "F017",
+    "F020",
+    "F021",
+    "F034"
+  ],
+  "hashes_ajuste_calibracion": [
+    "023dfdfae2f92f2758565e1b7ec03432fe8d81c4061e59bcb8a74bec7a59a300",
+    "039befe24464d11456797ad97ce0906c1d680ffb2b09456c9d065aadc465f328",
+    "23c44991556e18d4c02398f970091bf87279d3a26552ff4e9ac113cab00b37c7",
+    "615315b1e5414b96e0916290e0d98215cf059ffb056ae45ae7cce22027f3dc9a",
+    "76739c9ff5477d1b56fe25e42336da1a35e523073cdde6d50780f369b7636be3",
+    "998b974fc2a3dbc1bcdc4acf609f378c99b6e2c1dd898e4366caeac278c17d4e",
+    "9d30e742112b9b8010522f86b2358b8a3d66061148e9721e0af3b5ed1c339182",
+    "bbc99c37a919ae99f3fc6e68e4f1d53175ccb0b7f8c84b52f0996915d1cc4bcf",
+    "c38f2b2ec43df7e9822eb293ef7efc592497277c9a7b589464a639535d972a50",
+    "c4da838c601e7776feccfff3c7ff020045c22b37e278d40b590d9cb7e2a8bd72",
+    "e67a0a61b0cbc11de30b4a794d3f000984a936c234e59737b3840d5f4d48f31b",
+    "eddf2da262e06673125424eda71f18703e33b1be38dba620308e758729e59d65"
+  ],
+  "reparto_ajuste": {
+    "1000 Handz": 4,
+    "JMHBM": 4
+  },
+  "reparto_calibracion": {
+    "1000 Handz": 2,
+    "JMHBM": 2
+  },
+  "predictores_ml": [
+    "ilr_1",
+    "ilr_2",
+    "ilr_3",
+    "cresta_db",
+    "rango_rms_db"
+  ],
+  "predictores_baseline": [
+    "energia_subgrave_pct",
+    "energia_grave_pct",
+    "energia_medio_bajo_pct",
+    "energia_medio_pct",
+    "energia_presencia_pct",
+    "energia_agudo_pct",
+    "cresta_db",
+    "rango_rms_db"
+  ],
+  "epsilon_pct": 0.0001,
+  "semilla": 2026,
+  "cuantil_calibracion": 0.9,
+  "regularizacion_ledoit_wolf": 0.36000241339607936,
+  "mostrar_ml": false,
+  "validacion": "piloto_exploratorio_sin_etiquetas_perceptivas",
+  "revision_auditiva": "no_realizada",
+  "interpretacion": "Rangos empíricos del corpus; no son estándares de industria ni notas de calidad.",
+  "test_exploratorio": false,
+  "rangos": {
+    "energia_subgrave_pct": {
+      "p05": 26.686853563374548,
+      "mediana": 68.52504574848493,
+      "p95": 93.01515352354585
+    },
+    "energia_grave_pct": {
+      "p05": 4.866510949722144,
+      "mediana": 19.093625914326676,
+      "p95": 45.24206327888127
+    },
+    "energia_medio_bajo_pct": {
+      "p05": 0.558951825469319,
+      "mediana": 3.011283922787494,
+      "p95": 7.9336006886783
+    },
+    "energia_medio_pct": {
+      "p05": 0.43219682995091485,
+      "mediana": 3.3357238700628296,
+      "p95": 17.832597368059375
+    },
+    "energia_presencia_pct": {
+      "p05": 0.14482277731679832,
+      "mediana": 1.1671608321207378,
+      "p95": 6.289597619186339
+    },
+    "energia_agudo_pct": {
+      "p05": 0.057781223115626806,
+      "mediana": 0.4456115251584867,
+      "p95": 1.882241302972194
+    },
+    "lufs_i": {
+      "p05": -13.8665,
+      "mediana": -10.05,
+      "p95": -5.9235000000000015
+    },
+    "true_peak_dbtp": {
+      "p05": -0.903,
+      "mediana": -0.07000000000000006,
+      "p95": 1.7514999999999994
+    },
+    "cresta_db": {
+      "p05": 5.401986369236813,
+      "mediana": 9.529954272385663,
+      "p95": 14.836397210370944
+    },
+    "rango_rms_db": {
+      "p05": 5.714262209933697,
+      "mediana": 11.993598287218568,
+      "p95": 22.155058968112073
+    }
+  },
+  "umbral_baseline": 2.5176282199965274,
+  "umbral_ml": 2.4764894033439875
+}

@@ -1,0 +1,34 @@
+{
+  "semilla": 2026,
+  "test_artista_solicitado": "JMHBM",
+  "estrategia": "test_artista_reservado",
+  "predictores": [
+    "delta_energia_grave_pp",
+    "delta_energia_subgrave_pp",
+    "delta_energia_medio_bajo_pp"
+  ],
+  "umbrales_baseline_pp": [
+    -30,
+    -20,
+    -10,
+    0,
+    5,
+    10,
+    15,
+    20,
+    30,
+    50,
+    101
+  ],
+  "C_logistica": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "regla_seleccion": "Logística solo si mejora F1 media interna >=0.03 y gana en >=60% de folds; si no, baseline.",
+  "criterio_antes_test": true,
+  "umbral_probabilidad_logistica": 0.5,
+  "hash_comparaciones": "0cffe573dadb6da22e6aa695e18a6bd4093397bbec9c1cf14415b921d8902acc",
+  "hash_variantes": "bbe69726428c4a5b9fad5d202bb5769d85ae06330e9796153083d37e369b9886",
+  "comparabilidad": "Selección documental por estilo y carácter instrumental; sin escucha auditiva realizada."
+}

@@ -1,0 +1,4 @@
+audio_id,tema_id,version,rol,grupo,etapa,seccion,inicio_s,duracion_s,bloques_activos_pct,muestras_cerca_fs_pct,lufs_i,true_peak_dbtp,cresta_db,rango_rms_db,energia_subgrave_pct,energia_grave_pct,energia_medio_bajo_pct,energia_medio_pct,energia_presencia_pct,energia_agudo_pct
+D001,T001,publicada,objetivo,demo_tecnica,demo,fragmento,10.0,20,100.0,0.0,-16.66,-1.0,16.486992,6.462453,13.754039,76.222824,7.81644,1.99994,0.143662,0.063095
+D002,T002,publicada,referencia,demo_tecnica,demo,fragmento,10.0,20,100.0,0.0,-14.31,-1.02,15.178418,2.770945,12.45819,37.214681,31.848011,15.205592,1.667211,1.606315
+D003,T003,publicada,referencia,demo_tecnica,demo,fragmento,10.0,20,100.0,0.0,-22.51,-6.39,18.606186,6.913893,0.914999,19.591089,42.894279,35.709009,0.875135,0.015489

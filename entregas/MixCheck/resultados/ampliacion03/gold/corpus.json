@@ -1,0 +1,13 @@
+{
+  "canciones": 44,
+  "productores": 4,
+  "por_productor": {
+    "1000 Handz": 17,
+    "JMHBM": 11,
+    "Alex Morgan": 8,
+    "HoliznaCC0": 8
+  },
+  "canciones_iniciales": 28,
+  "canciones_nuevas": 16,
+  "revision_auditiva": "no_realizada"
+}

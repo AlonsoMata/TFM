@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "elegido": "baseline",
+  "predictores": [
+    "delta_energia_grave_pp",
+    "delta_energia_subgrave_pp",
+    "delta_energia_medio_bajo_pp"
+  ],
+  "umbral_pp": -10,
+  "C": 0.1,
+  "semilla": 2026,
+  "significado": "Comparación descriptiva para escuchar. El detector experimental no ha demostrado utilidad para priorizar alertas ni acredita exceso de graves percibido.",
+  "contexto": {
+    "grupo": "hip_hop_instrumental",
+    "etapa": "publicada",
+    "seccion": "pasaje_instrumental_activo"
+  },
+  "alertas_mvp_habilitadas": false
+}

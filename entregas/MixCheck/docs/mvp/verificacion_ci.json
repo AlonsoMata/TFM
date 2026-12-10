@@ -1,0 +1,29 @@
+{
+  "fecha_verificacion": "2026-12-10",
+  "repositorio": "AlonsoMata/TFM",
+  "rama": "MVP",
+  "commit_verificado": "75a90ea21eaaee3f5ead5e18deaa436d1cb22ad5",
+  "workflow": "MixCheck MVP",
+  "run_id": 48562052226,
+  "run_number": 2,
+  "url": "https://github.com/AlonsoMata/TFM/actions/runs/48562052226",
+  "status": "completed",
+  "conclusion": "success",
+  "job_id": 149206740734,
+  "runner": "ubuntu-24.04",
+  "python": "3.13",
+  "tests_ejecutados": 40,
+  "resultado_suite": "OK",
+  "perfil_version": "ampliado-77c6fe7350c3af2f",
+  "reconstruccion_desde_gold_sin_originales": true,
+  "interfaz_chromium_correcta": true,
+  "errores_javascript": [],
+  "diff_y_conservacion_evidencias": "success",
+  "artefacto": {
+    "id": 16413646373,
+    "nombre": "mixcheck-verificacion",
+    "bytes": 227692,
+    "digest": "sha256:7a4b9917f33b7b7d356480b6396e81fa4312a7b1b0d39c8734a1845138feb1d4"
+  },
+  "alcance": "Ejecución remota comprobada mediante GitHub Actions. El cierre posterior solo añade documentación y evidencias; no cambia el código verificado."
+}

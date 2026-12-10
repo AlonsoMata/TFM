@@ -1,0 +1,246 @@
+{
+  "schema_version": 2,
+  "archivo": "N009.mp3",
+  "sha256": "b5e226ee3c96d58653895b34cc4429b301444447fbb92f750a04628edd4e4528",
+  "etapa_declarada": "publicada",
+  "grupo_declarado": "hip_hop_instrumental",
+  "perfil": {
+    "id": "ampliado",
+    "nombre": "hip-hop instrumental · versiones publicadas",
+    "etapa": "publicada",
+    "grupo": "hip_hop_instrumental",
+    "canciones_ajuste": 12,
+    "productores_ajuste": 3,
+    "canciones_calibracion": 6,
+    "productores_calibracion": 3,
+    "mostrar_ml": false,
+    "validacion": "piloto_exploratorio_sin_etiquetas_perceptivas",
+    "interpretacion": "Rangos empíricos del corpus; no son estándares de industria ni notas de calidad."
+  },
+  "modo": "experimental",
+  "pasajes": [
+    {
+      "pasaje_id": "9c666d69aca3a6c6",
+      "nombre": "A",
+      "inicio_s": 30.0,
+      "duracion_s": 20,
+      "fin_s": 50.0,
+      "estado": "comparacion_valida",
+      "motivo": null,
+      "metricas": {
+        "duracion_s": 20.0,
+        "bloques_activos_pct": 100.0,
+        "muestras_cerca_fs_pct": 0.0010416666666666667,
+        "lufs_i": -13.45,
+        "true_peak_dbtp": 0.58,
+        "cresta_db": 14.975064776576227,
+        "rango_rms_db": 11.496828414779277,
+        "energia_subgrave_pct": 23.22406804395121,
+        "energia_grave_pct": 51.59047497782351,
+        "energia_medio_bajo_pct": 19.610301668322272,
+        "energia_medio_pct": 0.7026619812900967,
+        "energia_presencia_pct": 1.5540202697163457,
+        "energia_agudo_pct": 3.3184730588965676
+      },
+      "diferencias": {
+        "energia_subgrave_pct": {
+          "mediana_perfil": 55.94781316291662,
+          "p05_perfil": 15.6742356992799,
+          "p95_perfil": 92.44789458046205,
+          "delta": -32.72374511896541,
+          "unidad_delta": "pp"
+        },
+        "energia_grave_pct": {
+          "mediana_perfil": 23.925881486212937,
+          "p05_perfil": 5.180958808644789,
+          "p95_perfil": 65.19477182947986,
+          "delta": 27.664593491610574,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_bajo_pct": {
+          "mediana_perfil": 3.897048207579183,
+          "p05_perfil": 0.603411791553836,
+          "p95_perfil": 7.92551476626874,
+          "delta": 15.71325346074309,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_pct": {
+          "mediana_perfil": 5.538769035854076,
+          "p05_perfil": 0.48724649213459714,
+          "p95_perfil": 15.61130156092727,
+          "delta": -4.83610705456398,
+          "unidad_delta": "pp"
+        },
+        "energia_presencia_pct": {
+          "mediana_perfil": 1.902732243216395,
+          "p05_perfil": 0.20237220823626892,
+          "p95_perfil": 5.956250404289304,
+          "delta": -0.34871197350004923,
+          "unidad_delta": "pp"
+        },
+        "energia_agudo_pct": {
+          "mediana_perfil": 0.9087534095285625,
+          "p05_perfil": 0.06858980665307973,
+          "p95_perfil": 2.8522448459553207,
+          "delta": 2.409719649368005,
+          "unidad_delta": "pp"
+        },
+        "lufs_i": {
+          "mediana_perfil": -10.065000000000001,
+          "p05_perfil": -13.6245,
+          "p95_perfil": -6.525500000000002,
+          "delta": -3.384999999999998,
+          "unidad_delta": "LU"
+        },
+        "true_peak_dbtp": {
+          "mediana_perfil": -0.07,
+          "p05_perfil": -0.899,
+          "p95_perfil": 1.5694999999999992,
+          "delta": 0.6499999999999999,
+          "unidad_delta": "dB"
+        },
+        "cresta_db": {
+          "mediana_perfil": 10.876199409832955,
+          "p05_perfil": 5.788762966654651,
+          "p95_perfil": 14.214544503783056,
+          "delta": 4.098865366743272,
+          "unidad_delta": "dB"
+        },
+        "rango_rms_db": {
+          "mediana_perfil": 9.967227295858063,
+          "p05_perfil": 4.879039066812298,
+          "p95_perfil": 21.490444761655798,
+          "delta": 1.5296011189212138,
+          "unidad_delta": "dB"
+        }
+      },
+      "baseline": {
+        "desviacion_maxima": 3.538123069121825,
+        "umbral_calibrado": 5.206976659034982,
+        "marca_empirica": false
+      },
+      "puntuacion_ml": 1.852789663823243,
+      "marca_ml": false,
+      "metricas_a_escuchar": [
+        "energia_medio_bajo_pct",
+        "energia_agudo_pct",
+        "energia_grave_pct"
+      ]
+    },
+    {
+      "pasaje_id": "04e5feb54defb9ef",
+      "nombre": "B",
+      "inicio_s": 60.0,
+      "duracion_s": 20,
+      "fin_s": 80.0,
+      "estado": "comparacion_valida",
+      "motivo": null,
+      "metricas": {
+        "duracion_s": 20.0,
+        "bloques_activos_pct": 100.0,
+        "muestras_cerca_fs_pct": 0.0010416666666666667,
+        "lufs_i": -12.88,
+        "true_peak_dbtp": 0.44,
+        "cresta_db": 14.801537342545583,
+        "rango_rms_db": 9.981214400976722,
+        "energia_subgrave_pct": 22.028873936064212,
+        "energia_grave_pct": 48.42246648203984,
+        "energia_medio_bajo_pct": 19.351796130062247,
+        "energia_medio_pct": 3.8925966529604348,
+        "energia_presencia_pct": 2.6107373725638117,
+        "energia_agudo_pct": 3.6935294263094574
+      },
+      "diferencias": {
+        "energia_subgrave_pct": {
+          "mediana_perfil": 55.94781316291662,
+          "p05_perfil": 15.6742356992799,
+          "p95_perfil": 92.44789458046205,
+          "delta": -33.9189392268524,
+          "unidad_delta": "pp"
+        },
+        "energia_grave_pct": {
+          "mediana_perfil": 23.925881486212937,
+          "p05_perfil": 5.180958808644789,
+          "p95_perfil": 65.19477182947986,
+          "delta": 24.4965849958269,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_bajo_pct": {
+          "mediana_perfil": 3.897048207579183,
+          "p05_perfil": 0.603411791553836,
+          "p95_perfil": 7.92551476626874,
+          "delta": 15.454747922483065,
+          "unidad_delta": "pp"
+        },
+        "energia_medio_pct": {
+          "mediana_perfil": 5.538769035854076,
+          "p05_perfil": 0.48724649213459714,
+          "p95_perfil": 15.61130156092727,
+          "delta": -1.6461723828936417,
+          "unidad_delta": "pp"
+        },
+        "energia_presencia_pct": {
+          "mediana_perfil": 1.902732243216395,
+          "p05_perfil": 0.20237220823626892,
+          "p95_perfil": 5.956250404289304,
+          "delta": 0.7080051293474168,
+          "unidad_delta": "pp"
+        },
+        "energia_agudo_pct": {
+          "mediana_perfil": 0.9087534095285625,
+          "p05_perfil": 0.06858980665307973,
+          "p95_perfil": 2.8522448459553207,
+          "delta": 2.784776016780895,
+          "unidad_delta": "pp"
+        },
+        "lufs_i": {
+          "mediana_perfil": -10.065000000000001,
+          "p05_perfil": -13.6245,
+          "p95_perfil": -6.525500000000002,
+          "delta": -2.8149999999999995,
+          "unidad_delta": "LU"
+        },
+        "true_peak_dbtp": {
+          "mediana_perfil": -0.07,
+          "p05_perfil": -0.899,
+          "p95_perfil": 1.5694999999999992,
+          "delta": 0.51,
+          "unidad_delta": "dB"
+        },
+        "cresta_db": {
+          "mediana_perfil": 10.876199409832955,
+          "p05_perfil": 5.788762966654651,
+          "p95_perfil": 14.214544503783056,
+          "delta": 3.925337932712628,
+          "unidad_delta": "dB"
+        },
+        "rango_rms_db": {
+          "mediana_perfil": 9.967227295858063,
+          "p05_perfil": 4.879039066812298,
+          "p95_perfil": 21.490444761655798,
+          "delta": 0.01398710511865886,
+          "unidad_delta": "dB"
+        }
+      },
+      "baseline": {
+        "desviacion_maxima": 3.4799158741129372,
+        "umbral_calibrado": 5.206976659034982,
+        "marca_empirica": false
+      },
+      "puntuacion_ml": 1.6434606171706483,
+      "marca_ml": false,
+      "metricas_a_escuchar": [
+        "energia_medio_bajo_pct",
+        "energia_agudo_pct",
+        "energia_grave_pct"
+      ]
+    }
+  ],
+  "orden_escucha_sugerido": [
+    "9c666d69aca3a6c6",
+    "04e5feb54defb9ef"
+  ],
+  "sample_rate_hz": 48000,
+  "canales": 2,
+  "codec": "mp3"
+}

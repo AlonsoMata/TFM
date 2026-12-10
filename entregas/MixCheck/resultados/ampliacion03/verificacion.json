@@ -1,0 +1,19 @@
+{
+  "canciones": 44,
+  "productores": 4,
+  "canciones_test": 8,
+  "productores_test": [
+    "HoliznaCC0"
+  ],
+  "versiones_evaluadas": 40,
+  "grupos_y_hashes_sin_solapamiento": true,
+  "escalado_solo_ajuste": true,
+  "predicciones_reproducidas": true,
+  "informes_reales_dos_pasajes": true,
+  "mediciones_conservadas_fuera_perfil": true,
+  "modo_experimental_ejecutado": true,
+  "metricas_informe_coinciden_gold_original": true,
+  "perfiles_y_umbrales_reconstruidos_desde_sus_particiones": true,
+  "demo02_identica": true,
+  "historico_sin_cambios": true
+}
