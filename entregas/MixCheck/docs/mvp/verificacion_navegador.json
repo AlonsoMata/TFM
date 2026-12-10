@@ -1,0 +1,13 @@
+{
+  "tipo": "Interfaz real en navegador, además de las pruebas de API",
+  "audio": "Sintético nuevo, 40,2 s; no es evidencia musical",
+  "dos_pasajes_y_cambio_sin_recalculo": true,
+  "agregar_quitar": true,
+  "formulario_conservado_y_bloqueado": true,
+  "experimental_explicito": true,
+  "contexto_no_comparable": true,
+  "resultado_parcial": true,
+  "error_simulado_sin_resultados_antiguos": true,
+  "errores_javascript": [],
+  "perfil_version": "ampliado-77c6fe7350c3af2f"
+}

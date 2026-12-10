@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MixCheck Personal · MVP</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<header class="topbar"><div class="brand"><div class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div>MixCheck <small>Personal · revisión estéreo</small></div></div><div class="design-note"><strong>Aplicación local · MVP</strong><span id="service-status">Comprobando servicio…</span></div></header>
+<div class="workspace">
+<aside><p class="eyebrow">01 / Preparación</p><h2>Tu archivo y tus pasajes</h2>
+<form id="analysis-form"><fieldset id="form-fields"><legend class="sr-only">Configurar el análisis</legend>
+<div class="file-box"><label class="field-label" for="audio">Archivo estéreo</label><input id="audio" name="audio" type="file" accept=".wav,.mp3,.flac,.ogg,.m4a,.aac,.aif,.aiff" required><strong id="file-name">Sin archivo</strong><span class="file-meta">Hasta 50 MiB · mínimo 44,1 kHz</span></div>
+<label class="field-label" for="stage">Etapa declarada</label><select id="stage"><option value="publicada">Versión publicada</option><option value="mezcla">Mezcla</option><option value="master">Máster acreditado</option><option value="demo">Demo</option></select><p class="hint">La declaras tú. El análisis no deduce la etapa ni el género.</p>
+<div class="field-label">Pasajes de 20 segundos</div><div class="passage-labels" aria-hidden="true"><span>Nombre</span><span>Inicio (s)</span><span>Quitar</span></div><div id="passage-inputs"></div><button id="add-passage" class="add" type="button">+ Añadir pasaje</button>
+<label class="experimental-control"><input id="experimental-mode" type="checkbox"> Incluir detalle experimental</label><p class="hint">Atipicidad respecto al corpus. No es una nota de calidad. La salida habitual es descriptiva.</p>
+<button id="analyze" class="analyze" type="submit">Analizar pasajes</button></fieldset></form>
+<section class="profile-box"><p class="eyebrow">Perfil fijo</p><strong>Hip-hop instrumental</strong><p>Versiones publicadas</p><div id="profile-counts" class="profile-counts"></div><p class="hint">Rangos observados, sin estándar de calidad. 44 canciones inventariadas; 12 de ajuste, 6 de calibración y 8 de prueba de un productor nuevo. Comparabilidad documental; algunas pistas declaran IA.</p></section>
+</aside>
+<main><div class="report-heading"><div><p class="eyebrow">02 / Informe descriptivo</p><h1>Revisión por pasajes</h1><p class="subtitle">Elige un tramo, observa sus diferencias y decide qué escuchar.</p></div><span class="status" id="status">Sin analizar</span></div>
+<div id="message" class="notice" role="status" aria-live="polite">Elige un archivo y define tus pasajes. El audio se procesa localmente y la copia temporal se elimina al terminar.</div>
+<div id="result" hidden><nav id="passage-tabs" class="passage-tabs" aria-label="Pasaje del informe"></nav><section id="selected-result" aria-live="polite">
+<div id="passage-notice" class="notice" hidden></div>
+<div id="measurements"><div class="panel"><div class="panel-top"><div><h2 id="tonal-title">Balance tonal</h2><p>Energía por banda · misma escala de 0 a 100 %</p></div><div class="legend" id="legend"><span><i class="legend-dot"></i>Medido</span><span><i class="legend-line"></i>Mediana</span><span><i class="legend-range"></i>P05–P95 observado</span></div></div>
+<table aria-labelledby="tonal-title"><colgroup><col class="band"><col class="plot"><col class="measured"><col class="median"><col class="range"><col class="delta"></colgroup><thead><tr><th>Banda</th><th><span class="scale-labels"><span>0 %</span><span>50 %</span><span>100 %</span></span></th><th>Medido</th><th>Mediana</th><th>P05–P95</th><th>Δ mediana</th></tr></thead><tbody id="bands"></tbody></table><div id="range-note" class="panel-foot"></div></div>
+<div class="context-heading"><h2>Contexto del pasaje</h2><span>Mediciones, sin nota de calidad</span></div><div id="context" class="context-grid"></div><section class="listening"><h2 id="listening-title"></h2><p id="listening-text"></p></section></div>
+<details id="experimental" hidden><summary>Detalle experimental · atipicidad respecto al corpus</summary><div class="experimental-body"><p>Distancia de Mahalanobis, sin unidades. No es probabilidad de defecto ni nota de calidad.</p><p id="experimental-score"></p><p id="experimental-order"></p><p>Se evaluó un productor nuevo; el criterio previo exigía dos. Puntuación y orden son exploratorios. No indican cuál pasaje suena mejor.</p></div></details>
+</section><footer><span id="report-file"></span><span id="profile-version"></span></footer></div>
+</main></div><noscript>Activa JavaScript para cargar un archivo y consultar el informe.</noscript>
+</body></html>

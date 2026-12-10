@@ -1,0 +1,88 @@
+"""Prueba de interfaz real con audio sintético, servidor HTTP y Playwright."""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / 'tests'))
+from app.server import MixCheckServer
+from perfil_mvp import prepare
+from test_mvp import synthetic_audio
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--canal', help='chrome o msedge si ya está instalado; por defecto Chromium de Playwright')
+    parser.add_argument('--evidencia', type=Path, default=ROOT / 'data/privado/mvp/navegador.json')
+    parser.add_argument('--captura', type=Path, default=ROOT / 'data/privado/mvp/navegador.png')
+    args = parser.parse_args()
+    from playwright.sync_api import sync_playwright, expect
+    with tempfile.TemporaryDirectory() as folder:
+        directory = Path(folder)
+        artifact, manifest = prepare(directory / 'perfiles')
+        audio = directory / 'audio_nuevo_sintetico.wav'; synthetic_audio(audio)
+        with MixCheckServer(('127.0.0.1', 0), artifact, manifest, directory / 'diagnostico.jsonl') as server:
+            worker = threading.Thread(target=server.serve_forever, daemon=True); worker.start()
+            try:
+                with sync_playwright() as pw:
+                    browser = pw.chromium.launch(channel=args.canal, headless=True)
+                    page = browser.new_page(viewport={'width':1280,'height':1200})
+                    errors=[]; requests=[]
+                    page.on('pageerror', lambda error: errors.append(str(error)))
+                    page.on('request', lambda request: requests.append(request.url) if request.url.endswith('/api/analyze') else None)
+                    page.goto(f'http://127.0.0.1:{server.server_port}')
+                    page.locator('#audio').set_input_files(audio)
+                    page.locator('#add-passage').click(); expect(page.locator('.passage-name')).to_have_count(3)
+                    page.locator('.remove').last.click(); expect(page.locator('.passage-name')).to_have_count(2)
+                    page.locator('#analyze').click()
+                    expect(page.locator('#analyze')).to_be_disabled()
+                    expect(page.locator('#result')).to_be_visible(timeout=180000)
+                    expect(page.locator('#analyze')).to_be_enabled()
+                    expect(page.locator('#bands tr')).to_have_count(6)
+                    expect(page.locator('.metric-card')).to_have_count(4)
+                    expect(page.locator('#experimental')).to_be_hidden()
+                    assert len(requests)==1, requests
+                    page.locator('.passage-tab').nth(1).click()
+                    expect(page.locator('#tonal-title')).to_contain_text('B · 20–40 s')
+                    assert len(requests)==1, 'Cambiar de pasaje provocó otro análisis'
+                    assert 'NaN' not in page.locator('#result').inner_text()
+                    args.captura.parent.mkdir(parents=True,exist_ok=True)
+                    page.screenshot(path=str(args.captura),full_page=True)
+                    page.locator('#experimental-mode').check()
+                    expect(page.locator('#result')).to_be_hidden()
+                    page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
+                    expect(page.locator('#experimental')).to_be_visible(); page.locator('#experimental summary').click()
+                    expect(page.locator('#experimental-score')).not_to_be_empty()
+                    expect(page.locator('#experimental-order')).to_contain_text('Orden exploratorio')
+                    page.locator('#stage').select_option('mezcla'); expect(page.locator('#result')).to_be_hidden()
+                    page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
+                    expect(page.locator('#passage-notice')).to_contain_text('Contexto no comparable')
+                    assert page.locator('#bands td:nth-child(4)').all_text_contents() == ['—']*6
+                    page.locator('#stage').select_option('publicada')
+                    page.locator('.passage-start').nth(1).fill('39')
+                    page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
+                    page.locator('.passage-tab').nth(1).click(); expect(page.locator('#measurements')).to_be_hidden()
+                    expect(page.locator('#passage-notice')).to_contain_text('Pasaje no válido')
+                    page.locator('.passage-tab').nth(0).click(); expect(page.locator('#measurements')).to_be_visible()
+                    page.route('**/api/analyze', lambda route: route.fulfill(status=500, json={'error':'Fallo simulado de ejecución'}))
+                    page.locator('#analyze').click(); expect(page.locator('#message')).to_contain_text('Fallo simulado')
+                    expect(page.locator('#result')).to_be_hidden(); expect(page.locator('#analyze')).to_be_enabled()
+                    assert not errors, errors
+                    browser.close()
+            finally:
+                server.shutdown(); worker.join()
+        evidence={'tipo':'Interfaz real en navegador, además de las pruebas de API', 'audio':'Sintético nuevo, 40,2 s; no es evidencia musical',
+                  'dos_pasajes_y_cambio_sin_recalculo':True,'agregar_quitar':True,'formulario_conservado_y_bloqueado':True,
+                  'experimental_explicito':True,'contexto_no_comparable':True,'resultado_parcial':True,
+                  'error_simulado_sin_resultados_antiguos':True,'errores_javascript':errors,'perfil_version':manifest['version']}
+        args.evidencia.parent.mkdir(parents=True,exist_ok=True)
+        args.evidencia.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        print(json.dumps(evidence,ensure_ascii=False,indent=2))
+
+
+if __name__ == '__main__':
+    main()

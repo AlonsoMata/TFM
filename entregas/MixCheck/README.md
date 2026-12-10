@@ -1,5 +1,34 @@
 # MixCheck Personal
 
+## MVP funcional · rama MVP
+
+La aplicación local está en [app/](app/) y conserva el diseño de la Entrega 04 como evidencia independiente. Permite cargar un archivo estéreo, declarar su etapa, añadir o quitar pasajes de 20 segundos y consultar el informe real del analizador Python. Cambiar de pasaje actualiza el panel sin recalcular. El detalle de Mahalanobis requiere una selección experimental explícita.
+
+Desde `entregas/MixCheck/`, con **Python 3.13 y FFmpeg/ffprobe en el PATH**, arranca en PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar_mvp.ps1
+```
+
+Abre **http://127.0.0.1:8765**. El comando crea `.venv-mvp`, instala las dependencias fijadas y reconstruye/verifica el perfil ampliado con el Gold publicado; **no necesita descargar FMA**. Los paquetes requieren conexión la primera vez. Para las pruebas de audio nuevo, usa un archivo estéreo propio de al menos 40 segundos y los pasajes A=0 y B=20.
+
+- [Arranque desde clon limpio, arquitectura, versiones y diagnóstico](docs/mvp/README.md).
+- [Guion breve de demo](docs/mvp/demo.md).
+- [Inventario provisional de evidencias y límites de la evaluación](docs/mvp/evidencias.md).
+- [CI de la rama MVP](https://github.com/AlonsoMata/TFM/actions?query=branch%3AMVP).
+
+Comandos separados, una vez preparado el entorno:
+
+```powershell
+.\.venv-mvp\Scripts\python.exe scripts/iniciar_mvp.py --comprobar
+.\.venv-mvp\Scripts\python.exe -B -m unittest discover -s tests -v
+.\.venv-mvp\Scripts\python.exe scripts/perfil_mvp.py verificar
+```
+
+Las secciones siguientes conservan la reproducción de las entregas anteriores y del corpus completo. El recorrido de la demo utiliza la entrada funcional anterior; el HTML de la Entrega 04 sigue siendo un mockup.
+
+## Proyecto y entregas anteriores
+
 Proyecto del TFM del Máster EVOLVE. **MixCheck Personal es un asistente de revisión de mezcla estéreo para productores musicales.** Ayuda a revisar el balance tonal, la sonoridad, la dinámica y los picos, comparar pasajes con referencias pertinentes y orientar la escucha antes de dar una mezcla por terminada. Su propuesta de valor es que el productor entienda qué cambió, en qué parte de la canción ocurre y qué conviene escuchar. Las medidas apoyan el criterio de un ingeniero; una diferencia en el estéreo no permite por sí sola atribuir su causa a la voz, el bajo o el bombo ni ofrecer un diagnóstico completo de la mezcla.
 
 El preparador de E02 calcula energía en seis bandas, sonoridad integrada, pico verdadero y dinámica en fragmentos de 20 segundos y compara con referencias explícitas elegibles. La **ampliación funcional de E03** recibe un único archivo estéreo y uno o varios pasajes elegidos por el usuario, con nombre e inicio, y devuelve un solo informe frente al perfil fijo **hip-hop instrumental · versiones publicadas**. Los rangos del corpus son empíricos: no son estándares oficiales ni notas de calidad. La medición descriptiva sigue disponible cuando el contexto no encaja en el perfil. Las memorias están en [Entrega 02](docs/entregas/02_datos_y_preparacion.md) y [Entrega 03 · proceso completo](docs/entregas/03_machine_learning.md), que reúne el experimento inicial de EQ y la ampliación al perfil fijo en un único documento.

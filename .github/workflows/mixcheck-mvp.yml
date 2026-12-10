@@ -1,0 +1,53 @@
+name: MixCheck MVP
+on:
+  push:
+    branches: [MVP]
+    paths-ignore: ['entregas/MixCheck/docs/mvp/**', 'entregas/MixCheck/README.md']
+  pull_request:
+    paths: ['entregas/MixCheck/**', '.github/workflows/mixcheck-mvp.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: entregas/MixCheck
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            entregas/MixCheck/requirements.txt
+            entregas/MixCheck/requirements-mvp.txt
+            entregas/MixCheck/requirements-browser.txt
+      - name: Dependencias y FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install -r requirements-mvp.txt -r requirements-browser.txt
+          python -m playwright install --with-deps chromium
+      - name: Comprobar entorno
+        run: python scripts/iniciar_mvp.py --comprobar
+      - name: Pruebas originales, contrato e integración HTTP con audio sintético
+        run: python -B -m unittest discover -s tests -v
+      - name: Reconstruir en temporal y contrastar Gold, particiones y evaluación
+        run: |
+          mkdir -p data/privado/mvp/ci
+          python scripts/perfil_mvp.py verificar > data/privado/mvp/ci/perfil_verificado.json
+          python scripts/perfil_mvp.py preparar --registro "$RUNNER_TEMP/mixcheck-perfiles" > data/privado/mvp/ci/manifiesto.json
+      - name: Recorrido de interfaz en Chromium
+        run: python scripts/verificar_navegador_mvp.py --evidencia data/privado/mvp/ci/navegador.json --captura data/privado/mvp/ci/navegador.png
+      - name: Comprobar diff y conservación de evidencias
+        run: |
+          git diff --check
+          git diff --exit-code -- resultados data/muestra docs/entregas scripts/perfil_audio.py scripts/preparar_datos.py scripts/evaluar_perfil.py docs/contrato_informe_perfil.schema.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mixcheck-verificacion
+          path: entregas/MixCheck/data/privado/mvp/ci/

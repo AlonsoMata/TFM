@@ -1,0 +1,124 @@
+# MixCheck Personal · MVP funcional
+
+La aplicación de la rama `MVP` parte del cierre de E04, `495da77`. Reutiliza el [diseño](../entregas/04_diseno_frontal_ux.md), el [analizador](../../scripts/perfil_audio.py) y el [contrato versión 2](../contrato_informe_perfil.schema.json). La interfaz funcional se sirve desde [app/static/](../../app/static/); el mockup de E04 se conserva intacto.
+
+## Arrancar desde un clon limpio
+
+Requisitos: Git, Python **3.13** con launcher `py` en Windows y FFmpeg con **ffmpeg y ffprobe en el PATH**. El arranque comprueba paquetes y ejecutables y muestra cómo corregir su ausencia. La primera instalación de paquetes usa Internet; la reconstrucción del perfil y las pruebas no descargan FMA.
+
+```powershell
+git clone --branch MVP --single-branch https://github.com/AlonsoMata/TFM.git
+Set-Location TFM/entregas/MixCheck
+powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar_mvp.ps1
+```
+
+Abre **http://127.0.0.1:8765** y sigue el [guion de demo](demo.md). El proceso se detiene con Ctrl+C. Puedes elegir otro puerto con `-Puerto 8766`. El script crea un entorno separado `.venv-mvp`; no sustituye el entorno ni los modelos privados de E03.
+
+Con el entorno ya preparado, para arrancar sin repetir la instalación:
+
+```powershell
+.\.venv-mvp\Scripts\python.exe scripts/iniciar_mvp.py
+```
+
+En Linux, con Python 3.13 y FFmpeg instalados:
+
+```bash
+python3.13 -m venv .venv-mvp
+.venv-mvp/bin/python -m pip install -r requirements-mvp.txt
+.venv-mvp/bin/python scripts/iniciar_mvp.py
+```
+
+## Recorrido implementado
+
+Un archivo estéreo, de al menos 44,1 kHz y hasta 50 MiB, en WAV, MP3, FLAC, OGG, M4A, AAC o AIFF. Entre uno y doce pasajes de 20 segundos, con nombres únicos e inicio entre 0 y 86.400 s; que el inicio sea numéricamente válido no garantiza que exista un corte completo. La etapa es declarada y el perfil está fijado a hip-hop instrumental de versiones publicadas, sin selector de género ni deducción automática del estilo.
+
+El formulario queda bloqueado mientras se analiza y se conserva después. El servidor rechaza otro análisis simultáneo. Cada cambio de entrada retira el informe anterior y exige analizar de nuevo. Cambiar de pasaje dentro del informe ya calculado no hace otra petición. «Qué escuchar» utiliza la lista real `metricas_a_escuchar`, sus medidas, deltas e intervalo; no fija medios bajos ni otra banda. No atribuye causas a instrumentos ni prescribe una EQ.
+
+La vista distingue `comparacion_valida`, `audio_invalido`, `sin_perfil_disponible`, `sin_perfil_comparable` y `audio_del_ajuste`. Un corte incompleto no borra los válidos. Sin perfil o con etapa no comparable se mantienen las medidas, sin medianas, P05–P95, deltas ni ML. Un audio de ajuste/calibración conserva su comparación descriptiva y advierte que no es inferencia independiente. Un fallo de ejecución devuelve un error y no deja resultados antiguos a la vista.
+
+El modo por defecto es **descriptivo**. La casilla experimental solicita `--experimental`; solo se muestra distancia y orden cuando el JSON los devuelve. Se conserva `mostrar_ml=false`: se evaluó un productor nuevo y el criterio previo exigía dos. Los rangos del corpus y las marcas no son notas de calidad. La [evaluación musical](../entregas/03_machine_learning.md) sigue limitada a su corpus y no se amplía con las señales sintéticas de los tests.
+
+## Adaptador local
+
+[app/server.py](../../app/server.py) utiliza HTTP local, enlazado exclusivamente a `127.0.0.1`. Sirve una lista fija de recursos; no expone el árbol de archivos. Acepta bytes del audio y una configuración acotada (archivo, etapa, pasajes y modo). El navegador no envía rutas del servidor ni elige modelos. Se comprueban tamaño, nombres, etapa, números finitos, nombres únicos, origen y Host local.
+
+Cada petición usa un `TemporaryDirectory` independiente. El adaptador invoca el CLI con una lista de argumentos, `shell=False` y límite de 180 s. El perfil procede del registro local verificado, no del cliente. El audio y el JSON temporal se eliminan al terminar, también si se produce un error. Se valida la salida contra JSON Schema antes de enviarla al navegador y se retiran rutas privadas de los motivos de error. El contrato de E03 no cambia: el envoltorio HTTP añade `perfil_version` y `informe`.
+
+La aplicación es una demo local de un usuario, sin autenticación multiusuario ni despliegue público. No se ofrece como servicio de producción. No tiene reproductor, análisis mono, stems, detección de estructura musical ni comparación entre exportaciones.
+
+## Perfil de la demo, reconstrucción y rollback
+
+La demo usa el **perfil ampliado evaluado de E03**: 12 canciones de ajuste, seis de calibración y ocho de prueba de HoliznaCC0, sobre 44 inventariadas. Algunas pistas de desarrollo declaran IA; comparabilidad documental, sin escucha auditiva. Se reconstruye numéricamente con [perfil_mvp.py](../../scripts/perfil_mvp.py), que reutiliza `build_profile`, las particiones y la función de huella canónica de Gold.
+
+Antes de asociar la evaluación al perfil reconstruido se comprueban:
+
+1. SHA-256 de Gold con solo CRLF → LF y la regla de particiones publicada; separación por canción, hash y productor de prueba.
+2. Metadatos, rangos, escalado, covarianza regularizada y los dos umbrales frente al perfil publicado/reconstruido.
+3. Las **40 puntuaciones y marcas por método** del perfil ampliado sobre el Gold de evaluación y sus métricas agregadas publicadas. Se usan tolerancias explícitas `atol=1e-9`, `rtol=1e-8` para valores numéricos; marcas e identificadores deben coincidir exactamente.
+4. La decisión publicada y su coherencia con el criterio previo. Solo entonces se reemplaza el metadato técnico `pendiente_evaluacion` por el de la evaluación equivalente y se conserva `mostrar_ml=false`.
+
+No se vuelven a descargar, decodificar ni medir los MP3 originales en esta comprobación. La reproducción completa de adquisición y medición sigue documentada en el [README del proyecto](../../README.md#experimento-histórico-de-eq-compatibilidad) y la memoria E03. Los hashes de audio siguen siendo SHA-256 de bytes íntegros.
+
+```powershell
+# Comprobar la equivalencia, sin guardar un modelo ni necesitar FMA:
+.\.venv-mvp\Scripts\python.exe scripts/perfil_mvp.py verificar
+# Preparar o reutilizar la versión verificable de la demo:
+.\.venv-mvp\Scripts\python.exe scripts/perfil_mvp.py preparar
+# Ver los identificadores locales existentes:
+.\.venv-mvp\Scripts\python.exe scripts/perfil_mvp.py listar
+```
+
+Los artefactos quedan en `data/privado/mvp/perfiles/ampliado-<16 caracteres>/`, fuera de Git. El identificador se deriva de fuentes textuales, configuración y dependencias; sus huellas normalizan únicamente CRLF → LF. `manifest.json` vincula protocolo, Gold, particiones, contrato versión 2, código de cálculo, requisitos, evaluación y SHA-256 íntegro del `perfil.joblib`. El manifiesto registra los resultados de verificación. La versión concreta aparece en el informe de la aplicación, en el diagnóstico y en la [evidencia de navegador](verificacion_navegador.json).
+
+La prueba local de la demo utiliza **`ampliado-77c6fe7350c3af2f`**, reconstruido con los requisitos fijados. El identificador expresa una configuración y unas fuentes; no promete que los bytes del pickle sean idénticos entre plataformas. Cada manifiesto identifica sus bytes locales y se exige equivalencia numérica con tolerancias. Las versiones no se sobrescriben. El servidor comprueba la huella del artefacto antes de utilizarlo.
+
+Para volver a una versión anterior **ya verificada y compatible con la evaluación actual**, usa su identificador, no una ruta:
+
+```powershell
+.\.venv-mvp\Scripts\python.exe scripts/iniciar_mvp.py --perfil-version ampliado-IDENTIFICADOR
+```
+
+Sustituye `ampliado-IDENTIFICADOR` por un valor real de `listar`. La carga comprueba huella, contrato y equivalencia con la evidencia; una versión incompatible o manipulada se rechaza. Si cambió la evaluación o el código de cálculo de forma incompatible, vuelve también a la revisión correspondiente del repositorio. Para regenerar un artefacto dañado sin tocar su carpeta, se puede preparar un registro separado con `--registro data/privado/mvp/recuperacion`; conserva el original para diagnosticarlo. La demo normal utiliza el registro por defecto.
+
+## Pruebas y automatización
+
+```powershell
+.\.venv-mvp\Scripts\python.exe scripts/iniciar_mvp.py --comprobar
+.\.venv-mvp\Scripts\python.exe -B -m unittest discover -s tests -v
+.\.venv-mvp\Scripts\python.exe scripts/perfil_mvp.py verificar
+```
+
+La suite incluye los 25 tests anteriores y las pruebas nuevas de modelo, contrato y **API real HTTP → CLI → FFmpeg** con audio sintético generado en el test. Cubre dos pasajes válidos, resultado parcial, etapa incompatible, perfil ausente, modo experimental, audio conocido en ajuste, audio inválido, entradas incorrectas, petición duplicada, error de ejecución, timeout, salida incompatible y limpieza temporal. Ningún audio sintético se presenta como validación musical.
+
+La prueba de interfaz es independiente de las pruebas de API:
+
+```powershell
+.\.venv-mvp\Scripts\python.exe -m pip install -r requirements-browser.txt
+# Con Chrome ya instalado:
+.\.venv-mvp\Scripts\python.exe scripts/verificar_navegador_mvp.py --canal chrome
+# Alternativa con el Chromium de Playwright:
+.\.venv-mvp\Scripts\python.exe -m playwright install chromium
+.\.venv-mvp\Scripts\python.exe scripts/verificar_navegador_mvp.py
+```
+
+La prueba carga un archivo nuevo con el control de archivo, añade y quita filas, analiza, verifica el bloqueo del botón, cambia A/B sin otra petición, activa ML, cambia etapa y consulta un corte inválido junto a uno válido. Simula además una respuesta de error para comprobar que no quedan resultados anteriores. Usa [acciones de Playwright](https://playwright.dev/python/docs/input) y [Chrome/Chromium](https://playwright.dev/python/docs/browsers); los cálculos siguen ejecutándose en Python.
+
+El [workflow en la raíz](../../../../.github/workflows/mixcheck-mvp.yml) instala Python 3.13, los requisitos, FFmpeg y Chromium en Ubuntu. Ejecuta preflight, suite, reconstrucción en `$RUNNER_TEMP`, comprobación del perfil e interfaz. Publica JSON de verificación y captura como artefacto `mixcheck-verificacion`. **No necesita originales de FMA.** Los cambios solo de esta documentación o del README no disparan otra ejecución en `push`; el workflow también admite ejecución manual y revisión de PR.
+
+Una ejecución local no acredita CI. Las ejecuciones remotas se consultan en [Actions de MVP](https://github.com/AlonsoMata/TFM/actions?query=branch%3AMVP); las evidencias concretas disponibles se enumeran en [evidencias.md](evidencias.md).
+
+## Diagnóstico local
+
+`data/privado/mvp/logs/diagnostico.jsonl` registra fecha UTC, identificador de petición, duración, resultado, estado de cada pasaje por índice y versión del perfil. En errores registra el tipo de excepción. No guarda audio, nombre del archivo, nombres de pasajes, hash del audio, rutas privadas ni stderr. Los archivos temporales se eliminan; el archivo que el usuario eligió en su equipo no se modifica.
+
+| Situación | Cómo comprobar y actuar |
+| --- | --- |
+| Falta Python o un paquete | Ejecutar `scripts/iniciar_mvp.py --comprobar` con el entorno fijado; reinstalar `requirements-mvp.txt` si lo indica. |
+| Falta FFmpeg/ffprobe | Instalar ambos, comprobar `ffmpeg -version` y `ffprobe -version`, revisar PATH y abrir otra terminal. |
+| Perfil ausente | La salida conserva medidas. Verificar Gold y reconstruir con `perfil_mvp.py preparar`. Para probar esta degradación de forma explícita, arrancar con `scripts/iniciar_mvp.py --sin-perfil`. |
+| Perfil cambiado o evaluación inconsistente | No se asocia una versión sin comprobarla. Revisar la huella y `perfil_mvp.py verificar`; recuperar una versión local compatible. |
+| Pasaje incompleto o audio inválido | Leer el motivo por pasaje, corregir el inicio o elegir otro audio estéreo; los demás cortes válidos permanecen. |
+| Fallo de ejecución o análisis lento | Consultar duración, tipo de error y estados en el JSONL, comprobar dependencias y repetir con menos pasajes o un archivo menor. El límite es 180 s. |
+| Cambio de distribución musical | La distancia no demuestra un defecto. Revisar comparabilidad y escuchar; se necesitan nuevos productores y anotaciones perceptivas para ampliar la validación. |
+
+Son registros de una demo local, **no monitorización de producción**, alertas de deriva automáticas ni garantía de rendimiento. No se añade infraestructura externa.
