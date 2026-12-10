@@ -70,7 +70,7 @@ h1 {font-size:clamp(27px,4vw,48px);letter-spacing:-.05em;line-height:1.04}
 #context .technical-detail {margin-top:10px}
 #context .technical-detail summary {padding:8px;font-size:12px}
 .review-findings label {margin-top:auto}
-.reference-card,.experimental-finding {background:#202734;border-color:var(--line)}
+.reference-card {background:#202734;border-color:var(--line)}
 .reference-wave {background:#151a22;border-color:#394961}
 .reference-region {border-color:#a29dfa;background:#9c85f351}
 .reference-play[aria-pressed=true] {border-color:#b2a7ff;color:#ddd5ff}
@@ -91,7 +91,16 @@ thead,.panel-foot {background:#202836;color:#c5cfdd}
 [data-tone=green] {--tone:#b4edaf;--tone-bg:#21372f}
 [data-tone=orange] {--tone:#ffca91;--tone-bg:#3c2b21}
 [data-tone=red] {--tone:#ffb1b8;--tone-bg:#3a242f}
-.experimental-finding .experimental-effect {background:#2e3e32;color:#d9f9b9}
+.review-source-labels {display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.review-source-labels span {color:#d4f7ae;background:#283a31;padding:3px 7px;border-radius:4px;font-size:11px}
+.review-findings li {scroll-margin-top:12px}
+.review-findings li:target {outline:2px solid #c9ef9a;outline-offset:2px}
+.model-evidence {margin:8px 0;background:#1a222e;color:var(--ink);font-size:12px}
+.model-evidence summary {font-weight:700}
+.model-evidence :is(p,dl) {padding:0 10px 7px;margin:0}
+.model-evidence dt {font-weight:700}
+.model-evidence dd {margin:2px 0 7px;color:var(--muted)}
+.review-link {display:inline-block;margin:7px 12px 12px;color:#d4f7ae}
 
 @media (max-width:850px) {
   .workspace {grid-template-columns:minmax(0,1fr)}

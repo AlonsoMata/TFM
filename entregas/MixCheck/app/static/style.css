@@ -96,20 +96,6 @@
     .listening p { margin:0; font-size:14px; line-height:1.5; }
     details { margin-top:13px; border:1px solid var(--line); border-radius:8px; background:var(--white); font-size:12px; color:var(--muted); }
     summary { padding:10px 13px; font-weight:600; }
-    .experimental-body { padding:4px 16px 14px; font-size:13px; }
-    .experimental-body p { margin:6px 0; }
-    .experimental-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; }
-    .experimental-head h2 { color:var(--ink); font-size:17px; }
-    #experimental-score { font-variant-numeric:tabular-nums; }
-    #experimental-order { border-top:1px solid var(--line); padding-top:9px; }
-    #experimental-findings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:10px; padding:0; margin:12px 0; list-style:none; }
-    .experimental-finding { padding:12px; border:1px solid var(--line); border-radius:8px; background:#f7faf6; }
-    .experimental-finding h3 { margin:0; color:var(--ink); font-size:14px; }
-    .experimental-finding .experimental-effect { width:fit-content; padding:4px 7px; background:var(--mint); border-radius:5px; color:var(--green); font-variant-numeric:tabular-nums; }
-    .experimental-finding dl { margin:9px 0 0; color:var(--ink); }
-    .experimental-finding dt { margin-top:7px; font-weight:700; }
-    .experimental-finding dd { margin:2px 0 0; }
-    .experimental-context { font-size:12px; }
     footer { margin-top:11px; font-size:10px; color:var(--muted); display:flex; justify-content:space-between; gap:10px; }
     footer a { color:var(--green); }
     [hidden] { display:none !important; }

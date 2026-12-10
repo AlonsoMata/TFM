@@ -151,20 +151,36 @@ function contextChecks(passage, personal, focus, stage) {
         'Conserva el contraste si la intención musical se entiende.';
       verify='Compara varios fragmentos equivalentes. Evalúa el contraste dentro de cada pasaje por separado de su sonoridad media y de su pico más alto.';
     }
-    return {id,label,status,priority,evidence:evidenceText(comparison,personal,unit,deltaUnit),listen,trial,verify};
+    return {id,label,status,priority,direction:delta===null||delta===0?null:delta>0?'alto':'bajo',
+      evidence:evidenceText(comparison,personal,unit,deltaUnit),listen,trial,verify};
   });
 }
 
 function reviewPlan(passage, personal, model, focus, stage) {
   const bands=tonalChecks(passage,personal,focus), context=contextChecks(passage,personal,focus,stage);
-  const signals=[...bands,...context].filter(item=>item.priority>0);
+  const signals=[...bands,...context].filter(item=>item.priority>0).map(item=>({
+    ...item, sources:[item.id==='true_peak_dbtp'&&passage.metricas.true_peak_dbtp>=-1?'Medición del pasaje':
+      personal?'Tu referencia':'Perfil fijo']
+  }));
+  let modelCard;
   if(model) {
     const guidance=experimentalGuidance(passage,model);
-    signals.push({id:`modelo-${model.dimension}`, priority:passage.marca_ml?88:47, label:`Modelo · ${model.etiqueta}`,
-      evidence:`Perfil fijo. Distancia ${reviewNumber.format(passage.puntuacion_ml)} → ${reviewNumber.format(model.distancia_simulada)} al simular esa medida.`,
-      listen:guidance.listen,trial:guidance.trial,verify:guidance.verify});
+    const priority=passage.marca_ml?88:47;
+    modelCard=signals.find(item=>item.id===guidance.checkId&&item.direction===model.direccion);
+    if(modelCard) {
+      modelCard.priority=Math.max(modelCard.priority,priority);
+      modelCard.sources.push('Modelo de anomalías');
+    } else {
+      modelCard={id:`modelo-${model.dimension}`,priority,label:model.etiqueta,sources:['Modelo de anomalías'],
+        relatedCheckId:[...bands,...context].find(item=>item.id===guidance.checkId&&item.direction===model.direccion)?.id,
+        evidence:'Hallazgo frente al perfil fijo de hip-hop instrumental.',
+        listen:guidance.listen,trial:guidance.trial,verify:guidance.verify};
+      signals.push(modelCard);
+    }
   }
-  return {bands,context,priorities:signals.sort((a,b)=>b.priority-a.priority).slice(0,3)};
+  const priorities=signals.sort((a,b)=>b.priority-a.priority).slice(0,3);
+  if(passage.marca_ml&&modelCard&&!priorities.includes(modelCard)) priorities[2]=modelCard;
+  return {bands,context,priorities,modelCard};
 }
 function experimentalGuidance(passage, finding) {
   const groups={
@@ -177,13 +193,13 @@ function experimentalGuidance(passage, finding) {
   const group=groups[finding.dimension];
   if(!group) {
     const match=contextChecks(passage,null,'dinamica').find(check=>check.id===finding.dimension);
-    return match?.priority?match:fallback;
+    return match?.priority&&match.direction===finding.direccion?{...match,checkId:match.id}:fallback;
   }
   const match=tonalChecks(passage,null,'mezcla').filter(check=>group.includes(check.id)&&check.direction===finding.direccion)
     .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))[0];
   if(!match) return fallback;
   const [listen,trial,verify]=toneGuides[match.id][finding.direccion==='alto'?2:3];
-  return {listen,trial:`En la tabla, empieza por ${match.label.toLowerCase()} (${signedReview(match.delta)} pp frente a la mediana). ${trial}`,verify};
+  return {checkId:match.id,listen,trial,verify};
 }
 
 function comparisonAttenuation(target, reference) {

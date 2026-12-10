@@ -19,6 +19,7 @@
   "escucha_en_mono": true,
   "interfaz_sin_desbordamiento_movil": true,
   "consejos_por_seis_bandas_cuatro_metricas_y_referencia_activa": true,
+  "explicacion_integrada_y_origen_por_recomendacion": true,
   "error_simulado_sin_resultados_antiguos": true,
   "errores_javascript": [],
   "perfil_version": "ampliado-77c6fe7350c3af2f"

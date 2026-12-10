@@ -66,6 +66,7 @@ def main():
                     expect(page.locator('#similarity-legend')).to_be_visible()
                     expect(page.locator('#review-title')).to_be_visible()
                     expect(page.locator('#review-findings li').first).to_be_visible()
+                    expect(page.locator('#review-findings .review-source-labels').first).to_contain_text('Perfil fijo')
                     page.locator('#review-findings input').first.check()
                     expect(page.locator('#review-progress')).to_contain_text('1 de')
                     expect(page.locator('#reference-choice')).to_be_hidden()
@@ -76,8 +77,9 @@ def main():
                     expect(page.locator('#context details')).to_have_count(4)
                     grave_review=page.locator('#band-reviews [data-check="energia_grave_pct"]')
                     grave_review.locator('summary').click()
-                    expect(grave_review).to_contain_text('90 y 180 Hz')
-                    expect(grave_review).to_contain_text('Cómo comprobarlo')
+                    expect(grave_review.get_by_role('link')).to_have_attribute('href','#revision-energia_grave_pct')
+                    expect(page.locator('#revision-energia_grave_pct')).to_contain_text('90 y 180 Hz')
+                    expect(page.locator('#revision-energia_grave_pct')).to_contain_text('Cómo comprobarlo')
                     example=page.evaluate('''() => contextChecks({
                         metricas:{lufs_i:-14.02,true_peak_dbtp:-0.23,cresta_db:15.43,rango_rms_db:6.12},
                         diferencias:{}
@@ -89,7 +91,7 @@ def main():
                     expect(loudness).to_contain_text('Mediana del perfil')
                     expect(loudness).to_contain_text('Rango P05–P95')
                     expect(loudness.locator('.metric-reference dd').last).to_have_text(re.compile(r'[+−]\d+,\d{2} LU$'))
-                    expect(page.locator('#experimental')).to_be_hidden()
+                    expect(page.locator('.model-evidence')).to_have_count(0)
                     assert len(requests)==1, requests
                     tooltip=page.get_by_role('tooltip')
                     page.locator('#bands tr').first.hover()
@@ -117,23 +119,23 @@ def main():
                     page.locator('#experimental-mode').check()
                     expect(page.locator('#result')).to_be_hidden()
                     page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
-                    expect(page.locator('#experimental')).to_be_visible(); page.locator('#experimental summary').click()
-                    expect(page.locator('#experimental-score')).not_to_be_empty()
-                    expect(page.locator('#experimental-order')).to_contain_text('Orden exploratorio')
-                    expect(page.locator('#experimental-passage')).to_contain_text('A · 0–20 s')
-                    expect(page.locator('.experimental-finding').first).to_contain_text('Distancia simulada')
-                    expect(page.locator('.experimental-finding').first).to_contain_text('Qué escuchar')
-                    expect(page.locator('.experimental-finding').first).to_contain_text('Qué probar')
-                    expect(page.locator('.experimental-finding').first).to_contain_text('Cómo comprobarlo')
-                    expect(page.locator('#review-findings')).to_contain_text('Modelo ·')
-                    page.locator('#experimental-play').click()
-                    expect(page.locator('#experimental-playback')).to_contain_text('Reproduciendo pasaje')
+                    model_details=page.locator('#review-findings li .model-evidence')
+                    expect(model_details).to_have_count(1)
+                    model_details.locator('summary').click()
+                    expect(model_details).to_contain_text('Distancia simulada')
+                    expect(model_details).to_contain_text('umbral')
+                    expect(model_details).to_contain_text('Orden de escucha')
+                    expect(model_details).not_to_contain_text('Qué probar')
+                    expect(page.locator('#review-findings')).to_contain_text('Modelo de anomalías')
+                    expect(page.locator('#experimental')).to_have_count(0)
+                    page.locator('#play-passage').click()
+                    expect(page.locator('#playback-message')).to_contain_text('Reproduciendo pasaje')
                     assert page.evaluate('window.mixcheckPlayback.at(-1)') == [0, 0, 20]
                     request_count = len(requests)
                     page.locator('.passage-tab').nth(1).click()
-                    expect(page.locator('#experimental-passage')).to_contain_text('B · 20–40 s')
-                    expect(page.locator('#experimental-play')).to_have_attribute('aria-pressed', 'false')
-                    expect(page.locator('.experimental-finding').first).to_be_visible()
+                    expect(page.locator('#playback-interval')).to_contain_text('B · 20–40 s')
+                    expect(page.locator('#play-passage')).to_have_attribute('aria-pressed', 'false')
+                    expect(model_details).to_be_visible()
                     assert len(requests) == request_count
                     args.captura.parent.mkdir(parents=True,exist_ok=True)
                     page.screenshot(path=str(args.captura),full_page=True)
@@ -176,7 +178,8 @@ def main():
                     expect(page.locator('#personal-summary')).to_contain_text('2 de 2 referencias válidas', timeout=180000)
                     expect(page.locator('.passage-tab').first).to_contain_text('Comparación con referencia')
                     expect(page.locator('#personal-metrics tr')).to_have_count(10)
-                    expect(page.locator('#experimental')).to_be_hidden()
+                    expect(page.locator('.model-evidence')).to_have_count(0)
+                    expect(page.locator('#review-findings')).to_contain_text('Tu referencia')
                     expect(page.locator('#reference-statuses li').first).to_contain_text('5–25 s')
                     expect(page.locator('#personal-center-label')).to_have_text('Mediana')
                     expect(page.locator('#bands tr[data-tone]')).to_have_count(6)
@@ -244,6 +247,7 @@ def main():
                   'colores_del_perfil_fijo_con_rango_observado':True,
                   'asistente_local_objetivo_lista_de_revision_y_ab':True,'escucha_en_mono':True,'interfaz_sin_desbordamiento_movil':True,
                   'consejos_por_seis_bandas_cuatro_metricas_y_referencia_activa':True,
+                  'explicacion_integrada_y_origen_por_recomendacion':True,
                   'error_simulado_sin_resultados_antiguos':True,'errores_javascript':errors,'perfil_version':manifest['version']}
         args.evidencia.parent.mkdir(parents=True,exist_ok=True)
         args.evidencia.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

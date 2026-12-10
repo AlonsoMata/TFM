@@ -169,7 +169,6 @@ $('play-comparison').addEventListener('click',()=>{
 });
 $('ab-level').addEventListener('change',stopPlayback);
 $('audition-mono').addEventListener('change',stopPlayback);
-$('experimental-play').addEventListener('click',()=>playSelected($('experimental-play'),$('experimental-playback')));
 addMetricHelp($('help-measured'),'valor medido','Porcentaje de la energía analizada del pasaje en esta banda. Las seis bandas suman 100 %.');
 addMetricHelp($('help-median'),'valor de comparación','Energía de la referencia elegida o mediana de las referencias. Con el perfil fijo se usa la mediana de sus canciones de ajuste.');
 addMetricHelp($('help-range'),'rango P05–P95','Entre los percentiles 5 y 95 del corpus de ajuste. Describe ese conjunto de pistas.');
@@ -186,7 +185,7 @@ function invalidate() {
   stopPlayback();hideTooltip();analyzedAudio=null;
   revision++; report=null; personalReferences=null; experimentalDetail=null; selected=null; $('result').hidden=true; $('status').textContent='Sin analizar';
   reviewedFindings.clear();
-  $('bands').replaceChildren(); $('context').replaceChildren(); $('experimental').open=false;
+  $('bands').replaceChildren(); $('context').replaceChildren();
   $('file-name').textContent=$('audio').files[0]?.name||'Sin archivo';
   if(!busy) message('Configuración actualizada. Pulsa Analizar para obtener un informe nuevo.');
 }
@@ -411,7 +410,7 @@ function passageStatus(passage) {
   if(personalReferences?.n_validas&&Object.keys(passage.metricas).length) return 'Comparación con referencia';
   return STATES[passage.estado];
 }
-function technicalDetails(check, summaryLabel, showEvidence) {
+function technicalDetails(check, summaryLabel, showEvidence, priorityId) {
   const details=document.createElement('details'), summary=document.createElement('summary');
   details.className='technical-detail'; details.dataset.check=check.id;
   const heading=document.createElement('strong'), status=document.createElement('span');
@@ -421,6 +420,14 @@ function technicalDetails(check, summaryLabel, showEvidence) {
     const evidence=document.createElement('p');
     evidence.className='technical-evidence'; evidence.textContent=check.evidence;
     details.append(evidence);
+  }
+  if(priorityId) {
+    const link=document.createElement('a');
+    link.className='review-link';
+    link.href='#revision-'+priorityId;
+    link.textContent='Ver recomendación en el asistente';
+    details.append(link);
+    return details;
   }
   const actions=document.createElement('dl');
   for(const [label,text] of [['Qué escuchar',check.listen],['Qué probar',check.trial],['Cómo comprobarlo',check.verify]]) {
@@ -435,12 +442,13 @@ function renderDetailedReview(passage,plan,personal) {
   const bands=$('band-reviews'), context=$('context');
   const openChecks=new Set([...bands.querySelectorAll('details[open]'),...context.querySelectorAll('details[open]')]
     .map(detail=>detail.dataset.check));
+  const priorityFor=new Map(plan.priorities.map(item=>[item.relatedCheckId??item.id,item.id]));
   $('band-review-source').textContent=personal?'Comparación con la referencia seleccionada.':
     Object.keys(passage.diferencias).length?'Comparación con la mediana y el rango observado del perfil fijo.':
       'Añade una referencia comparable para contrastar estas mediciones.';
   bands.replaceChildren();
   for(const check of plan.bands) {
-    const detail=technicalDetails(check,check.label,true);
+    const detail=technicalDetails(check,check.label,true,priorityFor.get(check.id));
     detail.open=openChecks.has(check.id);
     bands.append(detail);
   }
@@ -464,11 +472,48 @@ function renderDetailedReview(passage,plan,personal) {
       }
       card.append(reference);
     }
-    const detail=technicalDetails(plan.context.find(check=>check.id===key),'Cómo revisarlo',false);
+    const detail=technicalDetails(plan.context.find(check=>check.id===key),'Cómo revisarlo',false,priorityFor.get(key));
     detail.open=openChecks.has(key);
     card.append(detail);
     context.append(card);
   }
+}
+function modelDetails(passage, findings, label) {
+  const details=document.createElement('details'), summary=document.createElement('summary');
+  details.className='model-evidence';
+  summary.textContent=label;
+  details.append(summary);
+  const score=document.createElement('p');
+  const threshold=experimentalDetail?` · umbral ${fmt(experimentalDetail.umbral)}`:'';
+  score.textContent=`Perfil fijo de hip-hop instrumental publicado · distancia ${fmt(passage.puntuacion_ml)}${threshold} · ${passage.marca_ml?'por encima del umbral':'dentro del umbral'}`;
+  details.append(score);
+  if(report.orden_escucha_sugerido?.length>1) {
+    const order=document.createElement('p');
+    order.textContent='Orden de escucha · '+report.orden_escucha_sugerido.map(id=>{
+      const cut=report.pasajes.find(item=>item.pasaje_id===id);
+      return `${cut.nombre} (${referenceInterval(cut.inicio_s,cut.fin_s)})`;
+    }).join(' → ');
+    details.append(order);
+  }
+  if(findings.length) {
+    const list=document.createElement('dl');
+    for(const finding of findings) {
+      const term=document.createElement('dt'), description=document.createElement('dd');
+      const unit=finding.unidad_delta==='pp'?'%':finding.unidad_delta;
+      term.textContent=finding.etiqueta;
+      description.textContent=`Pasaje ${fmt(finding.medido)} ${unit} · centro del modelo ${fmt(finding.centro_modelo)} ${unit}. Distancia simulada de ${fmt(passage.puntuacion_ml)} a ${fmt(finding.distancia_simulada)} · baja ${fmt(finding.reduccion)}.`;
+      list.append(term,description);
+    }
+    const method=document.createElement('p');
+    method.textContent='La simulación cambia los descriptores del pasaje. El audio sigue sonando igual.';
+    details.append(list,method);
+  } else {
+    const notice=document.createElement('p');
+    notice.textContent=passage.marca_ml?'Ninguna de las simulaciones disponibles explica por sí sola una reducción suficiente de la distancia.':
+      'El modelo no señala este pasaje para una revisión prioritaria.';
+    details.append(notice);
+  }
+  return details;
 }
 function renderReview(passage) {
   if(!Object.keys(passage.metricas).length) return;
@@ -478,7 +523,8 @@ function renderReview(passage) {
     `${reference.ref.archivo} · ${referenceInterval(reference.ref.inicio_s,reference.ref.fin_s)}`:
     personal?'Elige una pista individual para escuchar A/B.':'';
   const detail=experimentalDetail?.pasajes[passage.pasaje_id];
-  const model=detail?.hallazgos[0]??detail?.pistas_modelo?.[0];
+  const findings=detail?.hallazgos.length?detail.hallazgos:detail?.pistas_modelo??[];
+  const model=findings[0];
   const focus=$('review-focus').value;
   const plan=reviewPlan(passage,personal,model,focus,report.etapa_declarada);
   renderDetailedReview(passage,plan,personal);
@@ -486,26 +532,46 @@ function renderReview(passage) {
     model?'Perfil fijo · inferencia y mediciones':Object.keys(passage.diferencias).length?'Perfil fijo · comparación descriptiva':'Mediciones del archivo';
   const list=$('review-findings');
   list.replaceChildren();
+  const modelSummary=$('review-model-summary');
+  modelSummary.replaceChildren();
   const progress=[];
   const display=plan.priorities.length?plan.priorities:[{id:'contexto',label:'Escucha en contexto',evidence:'Las comprobaciones de este enfoque no señalan una diferencia prioritaria.',
-    trial:'Escucha el paso al siguiente tramo y comprueba si el nivel, el ataque y el balance acompañan al arreglo.'}];
+    sources:['Medición del pasaje'],trial:'Escucha el paso al siguiente tramo y comprueba si el nivel, el ataque y el balance acompañan al arreglo.'}];
   for(const finding of display) {
     const key=`${passage.pasaje_id}|${personal?$('reference-choice').value:'perfil'}|${finding.id}`;
     const row=document.createElement('li'), title=document.createElement('h3');
+    row.id='revision-'+finding.id;
+    row.tabIndex=-1;
     title.textContent=finding.label;
-    const evidence=document.createElement('p'), action=document.createElement('p');
+    const sources=document.createElement('div'), evidence=document.createElement('p');
+    sources.className='review-source-labels';
+    for(const source of finding.sources) {
+      const badge=document.createElement('span');
+      badge.textContent=source; sources.append(badge);
+    }
     evidence.className='review-evidence'; evidence.textContent=finding.evidence;
-    action.textContent=finding.trial;
+    row.append(sources,title,evidence);
+    for(const [caption,text] of [['Qué escuchar',finding.listen],['Qué probar',finding.trial],['Cómo comprobarlo',finding.verify]]) {
+      if(!text) continue;
+      const line=document.createElement('p'), heading=document.createElement('strong');
+      heading.textContent=caption+' · ';
+      line.append(heading,text);
+      row.append(line);
+    }
+    if(finding===plan.modelCard) row.append(modelDetails(passage,findings,'Por qué lo ha destacado el modelo'));
     const label=document.createElement('label'), check=document.createElement('input');
     check.type='checkbox'; check.checked=reviewedFindings.has(key);
     check.setAttribute('aria-label',`Marcar como revisado: ${finding.label}`);
     label.append(check,' Revisado');
-    row.append(title,evidence,action,label); list.append(row);
+    row.append(label); list.append(row);
     progress.push(check);
     check.addEventListener('change',()=>{
       if(check.checked) reviewedFindings.add(key); else reviewedFindings.delete(key);
       updateProgress();
     });
+  }
+  if(typeof passage.puntuacion_ml==='number'&&!display.includes(plan.modelCard)) {
+    modelSummary.append(modelDetails(passage,findings,'Ver puntuación del modelo'));
   }
   function updateProgress() {
     $('review-progress').textContent=`${progress.filter(check=>check.checked).length} de ${progress.length} revisadas en este pasaje`;
@@ -516,41 +582,6 @@ function renderReview(passage) {
   const button=$('review-next');
   button.hidden=!next||next===passage.pasaje_id;
   button.onclick=()=>renderPassage(next);
-}
-function renderExperimental(passage) {
-  const scored=typeof passage.puntuacion_ml==='number';
-  $('experimental').hidden=!scored;
-  const list=$('experimental-findings');
-  list.replaceChildren();
-  if(!scored) return;
-  const explanation=experimentalDetail?.pasajes[passage.pasaje_id];
-  const findings=explanation?.hallazgos??[];
-  $('experimental-passage').textContent=`${passage.nombre} · ${referenceInterval(passage.inicio_s,passage.fin_s)}`;
-  const threshold=experimentalDetail?` · umbral ${fmt(experimentalDetail.umbral)}`:'';
-  $('experimental-score').textContent=`Distancia ${fmt(passage.puntuacion_ml)}${threshold} · ${passage.marca_ml?'por encima del umbral':'dentro del umbral'}`;
-  $('experimental-order').textContent=report.orden_escucha_sugerido? `Orden exploratorio: ${report.orden_escucha_sugerido.map(id=>{
-    const cut=report.pasajes.find(item=>item.pasaje_id===id);
-    return `${cut.nombre} (${referenceInterval(cut.inicio_s,cut.fin_s)})`;
-  }).join(' → ')}`:'';
-  list.hidden=!findings.length;
-  $('experimental-method').hidden=!findings.length;
-  const notice=$('experimental-message');
-  notice.hidden=Boolean(findings.length);
-  if(!explanation) notice.textContent='La explicación detallada no está disponible para esta puntuación.';
-  else if(!passage.marca_ml) notice.textContent='El modelo no destaca este pasaje para una revisión prioritaria. Si quieres comprobarlo, escúchalo en el contexto de la canción.';
-  else notice.textContent='El pasaje supera el umbral. Ningún cambio aislado de los evaluados reduce suficientemente la distancia. Escucha el pasaje antes de elegir un ajuste.';
-  for(const finding of findings) {
-    const guidance=experimentalGuidance(passage,finding);
-    const card=$('experimental-finding').content.firstElementChild.cloneNode(true);
-    const unit=finding.unidad_delta==='pp'?'%':finding.unidad_delta;
-    card.querySelector('h3').textContent=`${finding.etiqueta} · ${finding.direccion==='alto'?'por encima':'por debajo'} del centro`;
-    card.querySelector('.experimental-measure').textContent=`Pasaje ${fmt(finding.medido)} ${unit} · centro del modelo ${fmt(finding.centro_modelo)} ${unit} · ${fmt(finding.medido-finding.centro_modelo,true)} ${finding.unidad_delta}`;
-    card.querySelector('.experimental-effect').textContent=`Distancia simulada de ${fmt(passage.puntuacion_ml)} a ${fmt(finding.distancia_simulada)} · baja ${fmt(finding.reduccion)}`;
-    card.querySelector('.experimental-listen').textContent=guidance.listen;
-    card.querySelector('.experimental-trial').textContent=guidance.trial;
-    card.querySelector('.experimental-verify').textContent=guidance.verify;
-    list.append(card);
-  }
 }
 function renderPassage(id) {
   stopPlayback();hideTooltip();
@@ -567,7 +598,6 @@ function renderPassage(id) {
   $('passage-notice').textContent=`${STATES[p.estado]}. ${p.motivo||'Las mediciones se conservan; no hay una comparación disponible.'}`;
   $('tonal-title').textContent=`Balance tonal · ${p.nombre} · ${p.inicio_s}–${p.fin_s} s`;
   renderReview(p);
-  renderExperimental(p);
 }
 function render(response) {
   report=response.informe; $('result').hidden=false; $('message').hidden=true;

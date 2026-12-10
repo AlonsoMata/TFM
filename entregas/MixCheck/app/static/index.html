@@ -52,6 +52,7 @@
   <div class="review-heading"><div><h2 id="review-title">Asistente de revisión</h2><p id="review-source"></p></div>
   <label for="review-focus">Qué quieres revisar<select id="review-focus"><option value="mezcla">Balance de mezcla</option><option value="mastering">Máster y picos</option><option value="dinamica">Dinámica y pegada</option></select></label></div>
   <ul id="review-findings" class="review-findings"></ul>
+  <div id="review-model-summary"></div>
   <div class="review-actions"><span id="review-progress"></span><button id="review-next" class="secondary" type="button" hidden>Ir al siguiente pasaje</button></div>
 </section>
 <div class="panel"><div class="panel-top"><div><h2 id="tonal-title">Balance tonal</h2><p>Energía por banda · misma escala de 0 a 100 %</p></div><div class="legend" id="legend"><span><i class="legend-dot"></i>Medido</span><span><i class="legend-line"></i>Mediana</span><span><i class="legend-range"></i>P05–P95 observado</span></div></div>
@@ -63,32 +64,6 @@
 <section class="band-reviews panel" aria-labelledby="band-review-title"><h2 id="band-review-title">Revisión por banda</h2><p id="band-review-source"></p><div id="band-reviews"></div></section>
 <div class="context-heading"><h2>Contexto del pasaje</h2></div><div id="context" class="context-grid"></div></div>
 <section id="personal-comparison" class="panel personal-comparison" hidden aria-labelledby="personal-title"><h2 id="personal-title">Comparación con tus referencias</h2><p id="personal-summary"></p><ul id="reference-statuses"></ul><div id="personal-table-container" hidden class="reference-scroll"><table aria-labelledby="personal-title"><thead><tr><th scope="col">Métrica</th><th scope="col">Tu pasaje</th><th scope="col" id="personal-center-label">Referencia</th><th scope="col">Diferencia</th></tr></thead><tbody id="personal-metrics"></tbody></table></div></section>
-<details id="experimental" hidden>
-  <summary>Detalle experimental · perfil fijo de hip-hop</summary>
-  <div class="experimental-body">
-    <div class="experimental-head">
-      <div>
-        <h2 id="experimental-passage"></h2>
-        <p id="experimental-score"></p>
-      </div>
-      <button id="experimental-play" class="secondary" type="button" aria-pressed="false" aria-describedby="experimental-passage">Escuchar pasaje</button>
-    </div>
-    <p id="experimental-playback" role="status"></p>
-    <p id="experimental-order"></p>
-    <p id="experimental-message" hidden></p>
-    <ol id="experimental-findings" hidden></ol>
-    <p id="experimental-method" hidden>La simulación cambia una medida cada vez y vuelve a puntuar el pasaje. En el balance tonal se reajusta el resto de proporciones para sumar el 100 %. Escucha antes de editar. El centro del modelo describe el corpus, y las sugerencias son pruebas para confirmar de oído.</p>
-    <p class="experimental-context">Perfil de hip-hop instrumental publicado. La distancia y las sugerencias se calculan frente a ese corpus fijo.</p>
-  </div>
-</details>
-<template id="experimental-finding">
-  <li class="experimental-finding">
-    <h3></h3>
-    <p class="experimental-measure"></p>
-    <p class="experimental-effect"></p>
-    <dl><dt>Qué escuchar</dt><dd class="experimental-listen"></dd><dt>Qué probar</dt><dd class="experimental-trial"></dd><dt>Cómo comprobarlo</dt><dd class="experimental-verify"></dd></dl>
-  </li>
-</template>
 </section><footer><span id="report-file"></span><span id="profile-version"></span></footer></div>
 </main></div><div id="metric-tooltip" role="tooltip" hidden></div><noscript>Activa JavaScript para cargar un archivo y consultar el informe.</noscript>
 </body></html>

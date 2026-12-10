@@ -60,11 +60,13 @@ La vista distingue `comparacion_valida`, `audio_invalido`, `sin_perfil_disponibl
 
 El modo por defecto es **descriptivo**. La casilla experimental solicita `--experimental`. Solo se muestra distancia y orden cuando el JSON los devuelve. `mostrar_ml=false` sigue siendo el estado del perfil publicado. La [evaluación complementaria](../../resultados/segundo_productor/README.md) contrasta el mismo perfil con otro productor. Los rangos del corpus y las marcas describen atipicidad, y la validación con audio sintético comprueba la integración.
 
-### Explicación del detalle experimental
+### Explicación del modelo en el asistente
 
-El panel muestra el intervalo, la distancia, el umbral calibrado y el reproductor del pasaje. Si el pasaje supera el umbral, presenta hasta dos hallazgos con el valor medido y el centro del modelo, el cambio de distancia simulado, una pregunta de escucha y una prueba reversible. Si la distancia queda dentro del umbral, propone escuchar en contexto y omite ajustes específicos.
+Las tarjetas de prioridad identifican si proceden de una referencia personal, del perfil fijo, del modelo o de una medición directa. Cuando el modelo y la comparación destacan la misma medida en el mismo sentido, comparten tarjeta. La ficha de banda o contexto enlaza a su recomendación si ya aparece entre las prioridades.
 
-El [recorrido en Chromium](verificacion_explicaciones.json) comprueba las tarjetas, la reproducción del intervalo y el cambio de pasaje sin otra petición. Las pruebas verifican también el cierre al 100 % de las simulaciones tonales y la conservación del informe si falla la explicación.
+La tarjeta del modelo incluye el desplegable **Por qué lo ha destacado el modelo**. Muestra el corpus usado, la distancia, el umbral, el orden exploratorio y las simulaciones calculadas para el pasaje. Si el pasaje tiene puntuación pero el modelo queda fuera de las prioridades, el asistente permite consultar la puntuación y su justificación. La simulación se lee en el desplegable y la prueba de escucha queda en la tarjeta de prioridad.
+
+El [recorrido en Chromium](verificacion_estudio.json) comprueba la explicación integrada, los orígenes, la reproducción del intervalo y el cambio de pasaje sin otra petición. Las pruebas verifican también el cierre al 100 % de las simulaciones tonales y la conservación del informe si falla la explicación.
 
 [El explicador](../../scripts/explicar_perfil.py) usa el artefacto verificado y reproduce la distancia original antes de interpretar el resultado. Prueba acercar al centro del modelo una de las seis dimensiones interpretables por vez. Las cuatro partes del balance son subgrave, grave, medios y presencia/agudos. Las otras dos dimensiones son el factor de cresta y el rango RMS. Al sustituir una parte tonal reescala las restantes de forma proporcional para preservar su suma del 100 %. Después reevalúa con el cálculo original y ordena por la reducción de distancia. El filtro visual exige una reducción de al menos 0,10 unidades y 5 % de la distancia original. Ese filtro regula cuánta evidencia se muestra.
 
