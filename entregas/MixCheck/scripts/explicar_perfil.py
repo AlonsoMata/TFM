@@ -95,7 +95,7 @@ def explain_passages(report, profile):
         if expected is None:
             continue
         measures = passage["metricas"]
-        options = list(candidates(measures, center)) if passage["marca_ml"] else []
+        options = list(candidates(measures, center))
         _, distances, _ = scores(profile, [measures, *(option[-1] for option in options)])
         if (not np.isfinite(distances).all()
                 or not math.isclose(distances[0], expected, rel_tol=1e-8, abs_tol=1e-9)
@@ -113,5 +113,8 @@ def explain_passages(report, profile):
                              "distancia_simulada": float(distance), "reduccion": reduction,
                              "escucha": listen, "prueba": trial})
         findings.sort(key=lambda finding: finding["reduccion"], reverse=True)
-        passages[passage["pasaje_id"]] = {"hallazgos": findings[:2]}
+        passages[passage["pasaje_id"]] = {
+            "hallazgos": findings[:2] if passage["marca_ml"] else [],
+            "pistas_modelo": [] if passage["marca_ml"] else findings[:1],
+        }
     return {"umbral": threshold, "pasajes": passages}

@@ -1,0 +1,97 @@
+:root {
+  color-scheme: dark;
+  --paper:#101217; --white:#191d25; --ink:#f2f4f8; --muted:#a9b5c8;
+  --green:#b7f16b; --mint:#263923; --line:#303846;
+  --deep:#13171e; --field:#11151c; --subtle:#222936;
+}
+
+body {font-family:"Inter","Segoe UI",system-ui,sans-serif}
+.topbar {min-width:0;height:72px;padding:0 clamp(16px,4vw,60px);background:#12161d;gap:12px}
+.brand {gap:12px;font-size:23px}
+.brandmark {background:var(--green);box-shadow:0 0 24px #a5e96026}
+.brandmark i {background:#162018}
+.brand small {font-size:10px;letter-spacing:1.1px}
+.design-note {display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.local-dot {width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 10px #b7f16666;flex:none}
+.workspace {min-width:0;max-width:1600px;grid-template-columns:clamp(265px,23vw,324px) minmax(0,1fr)}
+aside {padding:24px clamp(15px,2vw,27px);background:#151922}
+aside h2 {margin-bottom:20px;font-size:18px}
+.profile-box {border-color:var(--line)}
+.eyebrow {color:#b6c1d0}
+.file-box {background:#1b222d;border-color:#404b5c;padding:13px;border-radius:10px}
+.file-box strong {font-size:14px}
+input[type=file]::file-selector-button {color:var(--ink);background:#293344;border:1px solid #495568;border-radius:6px;padding:5px 8px;margin-right:6px;font-weight:650}
+:is(select,.passage-input input,.reference-start) {background:var(--field);color:var(--ink);border-color:#475264}
+.passage-labels,.passage-input {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px}
+.remove {background:var(--field);color:var(--muted);border-color:#475264;padding:4px}
+.analyze {color:#172512;background:var(--green);font-weight:760;min-height:44px}
+.analyze:hover:not(:disabled) {background:#d0ff93}
+.secondary {background:#222b3a;color:var(--ink);border-color:#485568;min-height:34px}
+.secondary:hover:not(:disabled) {background:#2d3b4e}
+:is(button,summary,a,select,input,[tabindex]):focus-visible {outline:2px solid #c9ef9a;outline-offset:3px}
+input[type=checkbox],.reference-slider {accent-color:#b7f16b}
+main {padding:clamp(18px,3vw,42px)}
+.report-heading {position:relative;align-items:center;min-height:112px;margin-bottom:18px;padding:18px clamp(16px,2.1vw,30px);border:1px solid #384256;border-radius:14px;background:radial-gradient(ellipse at 86% 32%,#2d4736 0%,#1d2c37 35%,#1b2431 75%)}
+h1 {font-size:clamp(27px,4vw,48px);letter-spacing:-.05em;line-height:1.04}
+.subtitle {margin:9px 0 0;color:#b9c9db}
+.status {border-color:#4b6d43;color:#d4fcad;font-size:11px;white-space:normal}
+.notice {background:#262a34;border-color:#7486a1;color:#e4e9f1}
+.notice.error {background:#3a252e;border-color:#ed8e99}
+.panel,details,.metric-card {border-color:var(--line);border-radius:12px}
+.passage-tabs {gap:8px}
+.passage-tab {min-width:min(100%,180px);background:#1b2230;border-color:#3a4659;min-height:52px}
+.passage-tab[aria-pressed=true] {border-color:#a6d871;background:#273a2b;color:#e3ffc7}
+.passage-tab span {font-size:12px}
+.passage-player {padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--deep)}
+#comparison-playback-info,#ab-level-control,#mono-control {color:var(--muted);font-size:12px}
+#ab-level-control,#mono-control {display:flex;align-items:center;gap:5px}
+.review-desk {margin-bottom:16px;padding:clamp(12px,2vw,22px);background:linear-gradient(125deg,#20302c,#1b2432 66%);border-color:#45594f}
+.review-heading,.review-actions {display:flex;gap:10px;align-items:center;justify-content:space-between}
+.review-heading p {margin:3px 0;color:#b3c9c4;font-size:13px}
+.review-heading label {font-size:12px;color:var(--muted)}
+.review-heading select {margin-top:4px}
+.review-findings {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,169px),1fr));gap:9px;margin:12px 0;padding:0;list-style:none}
+.review-findings li {display:flex;flex-direction:column;justify-content:space-between;background:#151e26;padding:13px;border:1px solid #425350;border-radius:9px;min-width:0}
+.review-findings :is(h3,p) {margin:0 0 7px;font-size:13px}
+.review-findings h3 {font-size:14px}
+.review-findings .review-evidence {color:#d4f7ae;min-height:2em}
+.review-findings label,.review-actions span {font-size:12px;color:var(--muted)}
+.review-findings label {margin-top:auto}
+.reference-card,.experimental-finding {background:#202734;border-color:var(--line)}
+.reference-wave {background:#151a22;border-color:#394961}
+.reference-region {border-color:#a29dfa;background:#9c85f351}
+.reference-play[aria-pressed=true] {border-color:#b2a7ff;color:#ddd5ff}
+.reference-scroll,.tonal-scroll {position:relative;overflow-x:auto}
+.sr-only {top:0;left:0;clip-path:inset(50%);white-space:nowrap}
+.tonal-scroll table {min-width:640px}
+.reference-scroll table {min-width:530px}
+:is(th,td) {border-color:#333e51}
+thead,.panel-foot {background:#202836;color:#c5cfdd}
+.track {border-color:#46536a;background:linear-gradient(to right,transparent 49.5%,#444e60 49.5%,#444e60 50.5%,transparent 50.5%)}
+.track:before {background:#53617a}
+.observed-range,.legend-range {background:#425749;border-color:#6d826f}
+.observed-note {color:#eec695}
+.measured-marker {border-color:#161b25}
+.metric-help {color:#d8f6b6;background:#2e4031;border-color:#5d755e}
+#metric-tooltip {background:#39496b;color:#fff}
+[data-tone=purple] {--tone:#d2b9fb;--tone-bg:#2c243e}
+[data-tone=green] {--tone:#b4edaf;--tone-bg:#21372f}
+[data-tone=orange] {--tone:#ffca91;--tone-bg:#3c2b21}
+[data-tone=red] {--tone:#ffb1b8;--tone-bg:#3a242f}
+.experimental-finding .experimental-effect {background:#2e3e32;color:#d9f9b9}
+
+@media (max-width:850px) {
+  .workspace {grid-template-columns:minmax(0,1fr)}
+  aside {border-right:0;border-bottom:1px solid var(--line)}
+  #form-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;align-items:center}
+  #form-fields>.file-box,#passage-inputs,#form-fields>.passage-labels,#analyze {grid-column:1/-1}
+  #form-fields .field-label {margin:8px 0 0}
+  .profile-box {margin-top:13px;padding-top:12px}
+}
+@media (max-width:500px) {
+  #form-fields {display:block}
+  .topbar {height:64px}
+  .design-note {max-width:116px;line-height:1.25}
+  .report-heading,.review-heading,.review-actions {align-items:flex-start;flex-wrap:wrap}
+  .context-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

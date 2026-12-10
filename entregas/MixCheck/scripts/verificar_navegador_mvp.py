@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 import subprocess
@@ -63,6 +64,10 @@ def main():
                     expect(page.locator('#bands .observed-note').first).to_be_visible()
                     expect(page.locator('#bands .observed-range')).to_have_count(6)
                     expect(page.locator('#similarity-legend')).to_be_visible()
+                    expect(page.locator('#review-title')).to_be_visible()
+                    expect(page.locator('#review-findings li').first).to_be_visible()
+                    page.locator('#review-findings input').first.check()
+                    expect(page.locator('#review-progress')).to_contain_text('1 de')
                     expect(page.locator('#reference-choice')).to_be_hidden()
                     expect(page.locator('#range-note')).to_contain_text('mediana del perfil')
                     expect(page.locator('.metric-card')).to_have_count(4)
@@ -106,6 +111,7 @@ def main():
                     expect(page.locator('.experimental-finding').first).to_contain_text('Distancia simulada')
                     expect(page.locator('.experimental-finding').first).to_contain_text('Qué escuchar')
                     expect(page.locator('.experimental-finding').first).to_contain_text('Qué probar')
+                    expect(page.locator('#review-findings')).to_contain_text('Modelo ·')
                     page.locator('#experimental-play').click()
                     expect(page.locator('#experimental-playback')).to_contain_text('Reproduciendo pasaje')
                     assert page.evaluate('window.mixcheckPlayback.at(-1)') == [0, 0, 20]
@@ -168,6 +174,26 @@ def main():
                     expect(page.locator('#personal-center-label')).to_have_text('Referencia')
                     expect(page.locator('#tonal-center-label')).to_have_text('Referencia')
                     expect(page.locator('#bands tr[data-tone="red"]').first).to_be_visible()
+                    expect(page.locator('#play-comparison')).to_be_visible()
+                    expect(page.locator('#ab-level')).to_be_checked()
+                    target_gain, reference_gain = page.evaluate('comparisonAttenuation(-10,-16)')
+                    assert math.isclose(target_gain, 10**(-6/20)) and reference_gain == 1
+                    request_count = len(requests)
+                    page.locator('#review-focus').select_option('mastering')
+                    expect(page.locator('#review-source')).to_contain_text('tus referencias')
+                    page.locator('#audition-mono').check()
+                    page.locator('#play-comparison').click()
+                    expect(page.locator('#playback-message')).to_contain_text('Reproduciendo pasaje')
+                    assert page.evaluate('window.mixcheckPlayback.at(-1)') == [0,0,20]
+                    assert page.evaluate('playbackGain.channelCount === 1 && playbackGain.channelCountMode === "explicit"')
+                    page.locator('#play-comparison').click()
+                    assert len(requests) == request_count
+                    page.set_viewport_size({'width':390,'height':844})
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), page.evaluate(
+                        '''() => Array.from(document.querySelectorAll('body *')).filter(node =>
+                        !node.closest('table') && node.getBoundingClientRect().right > window.innerWidth + 1)
+                        .slice(0,12).map(node => [node.tagName,node.id,node.className,node.getBoundingClientRect().right])''')
+                    page.set_viewport_size({'width':1280,'height':1200})
                     page.locator('#reference-choice').select_option('0')
                     expect(page.locator('#bands tr[data-tone="purple"]')).to_have_count(6)
                     page.locator('#reference-choice').select_option('1')
@@ -198,6 +224,7 @@ def main():
                   'onda_seleccion_arrastrable_teclado_y_escucha_referencia':True,'cercania_relativa_por_banda_y_cambio_de_referencia':True,
                   'explicacion_del_modelo_y_escucha_por_pasaje':True,
                   'colores_del_perfil_fijo_con_rango_observado':True,
+                  'asistente_local_objetivo_lista_de_revision_y_ab':True,'escucha_en_mono':True,'interfaz_sin_desbordamiento_movil':True,
                   'error_simulado_sin_resultados_antiguos':True,'errores_javascript':errors,'perfil_version':manifest['version']}
         args.evidencia.parent.mkdir(parents=True,exist_ok=True)
         args.evidencia.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

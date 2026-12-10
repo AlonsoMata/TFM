@@ -30,6 +30,14 @@ python3.13 -m venv .venv-mvp
 
 ## Recorrido implementado
 
+El **asistente de revisión** permite cambiar entre balance de mezcla, máster y picos, y dinámica. Prioriza hasta tres comprobaciones a partir de las mediciones del pasaje. Usa la referencia personal elegida para las comparaciones de audio y, cuando hay inferencia, incorpora la intervención estadística más útil del perfil fijo. Si la distancia queda dentro del umbral, una pista del modelo aparece con prioridad inferior a una alerta. Las explicaciones se generan localmente con el perfil y reglas de escucha.
+
+El [recorrido de estudio en Chromium](verificacion_estudio.json) comprueba la lista de revisión, el cambio de objetivo, la comparación A/B, la escucha en mono y el ajuste a 390 px de ancho.
+
+Para comprobar un consejo, selecciona una referencia individual y alterna entre **Escuchar pasaje** y **Escuchar referencia**. El control de sonoridad atenúa el fragmento más alto según los LUFS medidos. **Escucha en mono** permite comprobar la traducción durante la reproducción. El archivo, los LUFS registrados y la inferencia conservan las mediciones del estéreo original. Puedes marcar comprobaciones revisadas y avanzar por el orden del modelo si está disponible.
+
+La [evaluación del candidato diverso](../../resultados/diversidad_estudio/README.md) incorpora dos productores adicionales con igual contribución y evalúa contra la prueba histórica congelada. El candidato queda registrado como experimento. El perfil vigente mantiene una sensibilidad mayor frente a las alteraciones de EQ del ensayo.
+
 Un archivo estéreo, de al menos 44,1 kHz y hasta 50 MiB, en WAV, MP3, FLAC, OGG, M4A, AAC o AIFF. Entre uno y doce pasajes de 20 segundos, con nombres únicos e inicio entre 0 y 86.400 s. El usuario declara el estilo y la etapa. El perfil fijo se aplica a hip-hop instrumental publicado.
 
 El usuario puede elegir hasta cinco MP3 de referencia, de 25 MiB cada uno, estéreo de al menos 44,1 kHz. Límite conjunto de 150 MiB. **Pasajes de referencia** muestra una forma de onda por pista. Arrastra la región fija de 20 segundos, usa el deslizador con el teclado o escribe el inicio en segundos. **Escuchar referencia** reproduce únicamente esa región desde el navegador. El formulario envía el mismo inicio que muestra el editor. Selecciona secciones equivalentes, por ejemplo, estribillo con estribillo.

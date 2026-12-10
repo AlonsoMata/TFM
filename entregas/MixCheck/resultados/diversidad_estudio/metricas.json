@@ -1,0 +1,830 @@
+{
+  "alcance": "Comparación de un candidato sobre prueba congelada ya conocida, sin promoción automática.",
+  "candidato": "diversidad-f64e45e13f4d5985",
+  "regla": "Por productor, cuatro canciones de ajuste y dos de calibración según SHA-256(2026|tema_id)",
+  "nuevas_reserva": [
+    "N208",
+    "N211",
+    "N215",
+    "N225"
+  ],
+  "desarrollo": {
+    "ajuste": [
+      {
+        "tema_id": "F038",
+        "artista": "1000 Handz",
+        "sha256": "c38f2b2ec43df7e9822eb293ef7efc592497277c9a7b589464a639535d972a50"
+      },
+      {
+        "tema_id": "F010",
+        "artista": "1000 Handz",
+        "sha256": "23c44991556e18d4c02398f970091bf87279d3a26552ff4e9ac113cab00b37c7"
+      },
+      {
+        "tema_id": "F003",
+        "artista": "1000 Handz",
+        "sha256": "615315b1e5414b96e0916290e0d98215cf059ffb056ae45ae7cce22027f3dc9a"
+      },
+      {
+        "tema_id": "F029",
+        "artista": "1000 Handz",
+        "sha256": "023dfdfae2f92f2758565e1b7ec03432fe8d81c4061e59bcb8a74bec7a59a300"
+      },
+      {
+        "tema_id": "N004",
+        "artista": "Alex Morgan",
+        "sha256": "ab422cd96f5250344ccaf5a15c83c31f32ccdbfc4e79cb62119fe5ce339e3bcd"
+      },
+      {
+        "tema_id": "N007",
+        "artista": "Alex Morgan",
+        "sha256": "b39d33ca91516c34db6f39a188068a4cfc60fa6da4ca5a0628c4724656853cae"
+      },
+      {
+        "tema_id": "N005",
+        "artista": "Alex Morgan",
+        "sha256": "fafb72e1967bc881d0b4b1b5d63c082a0c7d6e509435f76a7467e9f7b4e58bf1"
+      },
+      {
+        "tema_id": "N003",
+        "artista": "Alex Morgan",
+        "sha256": "7a2db7c1bf457d94861655fb1f83a73d0ad04165696461a309306ff726b08b4c"
+      },
+      {
+        "tema_id": "F023",
+        "artista": "JMHBM",
+        "sha256": "c4da838c601e7776feccfff3c7ff020045c22b37e278d40b590d9cb7e2a8bd72"
+      },
+      {
+        "tema_id": "F026",
+        "artista": "JMHBM",
+        "sha256": "76739c9ff5477d1b56fe25e42336da1a35e523073cdde6d50780f369b7636be3"
+      },
+      {
+        "tema_id": "F002",
+        "artista": "JMHBM",
+        "sha256": "9d30e742112b9b8010522f86b2358b8a3d66061148e9721e0af3b5ed1c339182"
+      },
+      {
+        "tema_id": "F027",
+        "artista": "JMHBM",
+        "sha256": "998b974fc2a3dbc1bcdc4acf609f378c99b6e2c1dd898e4366caeac278c17d4e"
+      },
+      {
+        "tema_id": "N226",
+        "artista": "Lobo Loco",
+        "sha256": "ac7937015ba11a6750e2971b4f858b3a0513c686cc775059f627925ada8efc4d"
+      },
+      {
+        "tema_id": "N221",
+        "artista": "Lobo Loco",
+        "sha256": "b9522138d622486a1b354172fed37b4abd45704f4a225462586d50dfbdf52697"
+      },
+      {
+        "tema_id": "N223",
+        "artista": "Lobo Loco",
+        "sha256": "08f1f8463773b9da7d75e0b184bc45485df303cf7eeee3db9e1c4f6c9b1d2283"
+      },
+      {
+        "tema_id": "N227",
+        "artista": "Lobo Loco",
+        "sha256": "26f3aa0ae78f3268c8b929233451b5a8c3b00285eb7d4c2c9ac964231bcf82f6"
+      },
+      {
+        "tema_id": "N205",
+        "artista": "Purrple Cat",
+        "sha256": "ae616551c95ed48c2c3b372d4e1d7ba5936489e447f877ec312c293da0ce7269"
+      },
+      {
+        "tema_id": "N202",
+        "artista": "Purrple Cat",
+        "sha256": "f58f9b966bf551aa7e03b7b9ff0ca237cbdaabb77cc0d22cb44383303deea3e7"
+      },
+      {
+        "tema_id": "N204",
+        "artista": "Purrple Cat",
+        "sha256": "80539b47f51e7a1bea298dc0dcae814495cb085d43c662738a8ec194ee44f646"
+      },
+      {
+        "tema_id": "N203",
+        "artista": "Purrple Cat",
+        "sha256": "522a7e5451297b966c1a5930f16bc7fdbd89e950f56a9e9736f51edb451ed7d7"
+      }
+    ],
+    "calibracion": [
+      {
+        "tema_id": "F034",
+        "artista": "1000 Handz",
+        "sha256": "e67a0a61b0cbc11de30b4a794d3f000984a936c234e59737b3840d5f4d48f31b"
+      },
+      {
+        "tema_id": "F017",
+        "artista": "1000 Handz",
+        "sha256": "bbc99c37a919ae99f3fc6e68e4f1d53175ccb0b7f8c84b52f0996915d1cc4bcf"
+      },
+      {
+        "tema_id": "N001",
+        "artista": "Alex Morgan",
+        "sha256": "e4b173e1ad83210d2a5eea62405da28c1b3a9ac24671ed85106d7cc8236c98c9"
+      },
+      {
+        "tema_id": "N006",
+        "artista": "Alex Morgan",
+        "sha256": "ca837edcbc7f5a0d68a17f91f0f776e7c41ec217b8c49d031a1366c61c7dcdde"
+      },
+      {
+        "tema_id": "F020",
+        "artista": "JMHBM",
+        "sha256": "039befe24464d11456797ad97ce0906c1d680ffb2b09456c9d065aadc465f328"
+      },
+      {
+        "tema_id": "F021",
+        "artista": "JMHBM",
+        "sha256": "eddf2da262e06673125424eda71f18703e33b1be38dba620308e758729e59d65"
+      },
+      {
+        "tema_id": "N224",
+        "artista": "Lobo Loco",
+        "sha256": "3ca91bf4ca8138a13037d8b199e035af1509c1ac095ca45937a76b80b6b6d0e9"
+      },
+      {
+        "tema_id": "N222",
+        "artista": "Lobo Loco",
+        "sha256": "4e23d19bfbbd1cf25c3dfb94827c2fea00b6be9b381f467448eaf2d050231aa1"
+      },
+      {
+        "tema_id": "N207",
+        "artista": "Purrple Cat",
+        "sha256": "e8bf64969caa9738ff0e3295a66bfe1238593862fc3d415d981d7788b98a99a6"
+      },
+      {
+        "tema_id": "N206",
+        "artista": "Purrple Cat",
+        "sha256": "ccacc439cfb75c08db23ed00eef1ea93d137ecf8514109633da4b22ae4873f98"
+      }
+    ]
+  },
+  "productores_prueba": [
+    "HoliznaCC0",
+    "Ketsa"
+  ],
+  "pasajes_prueba": 70,
+  "sha256_prueba": {
+    "resultados/ampliacion03/gold/descriptores_evaluacion.csv": "37ed51a6253a384ad9bccf3c8950f44a22111e4138527f609d40db91694054fb",
+    "resultados/segundo_productor/gold/descriptores_evaluacion.csv": "9d2347f83d27db18cf1e89dd40a91369172837b2af9edcc30f729eea7c39a099"
+  },
+  "sha256_procedencia": "f82925348fdfdb5643a2b078599a0f9a3daf273a023f4df0272c5610a79ce8e2",
+  "sha256_gold_nuevo": "34e96fae2292002a824fe5cff687ecc28f02bcd63712a942bea6270a60290042",
+  "umbral_modelo": {
+    "vigente": 3.1091850454075995,
+    "candidato": 2.891491118324293
+  },
+  "distancias_calibracion_candidato": [
+    {
+      "tema_id": "F034",
+      "artista": "1000 Handz",
+      "distancia": 2.433882673523963
+    },
+    {
+      "tema_id": "F017",
+      "artista": "1000 Handz",
+      "distancia": 2.3675204244046935
+    },
+    {
+      "tema_id": "N001",
+      "artista": "Alex Morgan",
+      "distancia": 0.7459986942702416
+    },
+    {
+      "tema_id": "N006",
+      "artista": "Alex Morgan",
+      "distancia": 1.0689076306192329
+    },
+    {
+      "tema_id": "F020",
+      "artista": "JMHBM",
+      "distancia": 2.4887198689341106
+    },
+    {
+      "tema_id": "F021",
+      "artista": "JMHBM",
+      "distancia": 1.7085877266107938
+    },
+    {
+      "tema_id": "N224",
+      "artista": "Lobo Loco",
+      "distancia": 1.5651269227644864
+    },
+    {
+      "tema_id": "N222",
+      "artista": "Lobo Loco",
+      "distancia": 2.891491118324293
+    },
+    {
+      "tema_id": "N207",
+      "artista": "Purrple Cat",
+      "distancia": 1.4104043244648305
+    },
+    {
+      "tema_id": "N206",
+      "artista": "Purrple Cat",
+      "distancia": 2.2280236792860615
+    }
+  ],
+  "metricas": {
+    "vigente": {
+      "baseline": {
+        "conjunto": {
+          "ganancia_3db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 4,
+            "proporcion_marcada": 0.2857142857142857
+          },
+          "grave_1p5db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 3,
+            "proporcion_marcada": 0.21428571428571427
+          },
+          "grave_6db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 1,
+            "proporcion_marcada": 0.07142857142857142
+          },
+          "original": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 4,
+            "proporcion_marcada": 0.2857142857142857
+          },
+          "presencia_6db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 6,
+            "proporcion_marcada": 0.42857142857142855
+          },
+          "sensibilidad_alteraciones": 0.23809523809523808
+        },
+        "por_productor": {
+          "HoliznaCC0": {
+            "ganancia_3db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 2,
+              "proporcion_marcada": 0.25
+            },
+            "grave_1p5db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 2,
+              "proporcion_marcada": 0.25
+            },
+            "grave_6db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "original": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 2,
+              "proporcion_marcada": 0.25
+            },
+            "presencia_6db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 3,
+              "proporcion_marcada": 0.375
+            },
+            "sensibilidad_alteraciones": 0.20833333333333334
+          },
+          "Ketsa": {
+            "ganancia_3db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 2,
+              "proporcion_marcada": 0.3333333333333333
+            },
+            "grave_1p5db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 1,
+              "proporcion_marcada": 0.16666666666666666
+            },
+            "grave_6db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 1,
+              "proporcion_marcada": 0.16666666666666666
+            },
+            "original": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 2,
+              "proporcion_marcada": 0.3333333333333333
+            },
+            "presencia_6db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 3,
+              "proporcion_marcada": 0.5
+            },
+            "sensibilidad_alteraciones": 0.2777777777777778
+          }
+        }
+      },
+      "ml": {
+        "conjunto": {
+          "ganancia_3db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 3,
+            "proporcion_marcada": 0.21428571428571427
+          },
+          "grave_1p5db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 3,
+            "proporcion_marcada": 0.21428571428571427
+          },
+          "grave_6db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 10,
+            "proporcion_marcada": 0.7142857142857143
+          },
+          "original": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 3,
+            "proporcion_marcada": 0.21428571428571427
+          },
+          "presencia_6db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 6,
+            "proporcion_marcada": 0.42857142857142855
+          },
+          "sensibilidad_alteraciones": 0.4523809523809524
+        },
+        "por_productor": {
+          "HoliznaCC0": {
+            "ganancia_3db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 1,
+              "proporcion_marcada": 0.125
+            },
+            "grave_1p5db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 1,
+              "proporcion_marcada": 0.125
+            },
+            "grave_6db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 7,
+              "proporcion_marcada": 0.875
+            },
+            "original": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 1,
+              "proporcion_marcada": 0.125
+            },
+            "presencia_6db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 4,
+              "proporcion_marcada": 0.5
+            },
+            "sensibilidad_alteraciones": 0.5
+          },
+          "Ketsa": {
+            "ganancia_3db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 2,
+              "proporcion_marcada": 0.3333333333333333
+            },
+            "grave_1p5db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 2,
+              "proporcion_marcada": 0.3333333333333333
+            },
+            "grave_6db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 3,
+              "proporcion_marcada": 0.5
+            },
+            "original": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 2,
+              "proporcion_marcada": 0.3333333333333333
+            },
+            "presencia_6db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 2,
+              "proporcion_marcada": 0.3333333333333333
+            },
+            "sensibilidad_alteraciones": 0.3888888888888889
+          }
+        }
+      }
+    },
+    "candidato": {
+      "baseline": {
+        "conjunto": {
+          "ganancia_3db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 2,
+            "proporcion_marcada": 0.14285714285714285
+          },
+          "grave_1p5db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 1,
+            "proporcion_marcada": 0.07142857142857142
+          },
+          "grave_6db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 0,
+            "proporcion_marcada": 0.0
+          },
+          "original": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 2,
+            "proporcion_marcada": 0.14285714285714285
+          },
+          "presencia_6db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 4,
+            "proporcion_marcada": 0.2857142857142857
+          },
+          "sensibilidad_alteraciones": 0.11904761904761904
+        },
+        "por_productor": {
+          "HoliznaCC0": {
+            "ganancia_3db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 1,
+              "proporcion_marcada": 0.125
+            },
+            "grave_1p5db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 1,
+              "proporcion_marcada": 0.125
+            },
+            "grave_6db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "original": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 1,
+              "proporcion_marcada": 0.125
+            },
+            "presencia_6db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 2,
+              "proporcion_marcada": 0.25
+            },
+            "sensibilidad_alteraciones": 0.125
+          },
+          "Ketsa": {
+            "ganancia_3db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 1,
+              "proporcion_marcada": 0.16666666666666666
+            },
+            "grave_1p5db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "grave_6db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "original": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 1,
+              "proporcion_marcada": 0.16666666666666666
+            },
+            "presencia_6db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 2,
+              "proporcion_marcada": 0.3333333333333333
+            },
+            "sensibilidad_alteraciones": 0.1111111111111111
+          }
+        }
+      },
+      "ml": {
+        "conjunto": {
+          "ganancia_3db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 0,
+            "proporcion_marcada": 0.0
+          },
+          "grave_1p5db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 0,
+            "proporcion_marcada": 0.0
+          },
+          "grave_6db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 1,
+            "proporcion_marcada": 0.07142857142857142
+          },
+          "original": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 0,
+            "proporcion_marcada": 0.0
+          },
+          "presencia_6db": {
+            "canciones": 14,
+            "fragmentos": 14,
+            "marcados": 1,
+            "proporcion_marcada": 0.07142857142857142
+          },
+          "sensibilidad_alteraciones": 0.047619047619047616
+        },
+        "por_productor": {
+          "HoliznaCC0": {
+            "ganancia_3db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "grave_1p5db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "grave_6db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 1,
+              "proporcion_marcada": 0.125
+            },
+            "original": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "presencia_6db": {
+              "canciones": 8,
+              "fragmentos": 8,
+              "marcados": 1,
+              "proporcion_marcada": 0.125
+            },
+            "sensibilidad_alteraciones": 0.08333333333333333
+          },
+          "Ketsa": {
+            "ganancia_3db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "grave_1p5db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "grave_6db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "original": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "presencia_6db": {
+              "canciones": 6,
+              "fragmentos": 6,
+              "marcados": 0,
+              "proporcion_marcada": 0.0
+            },
+            "sensibilidad_alteraciones": 0.0
+          }
+        }
+      }
+    }
+  },
+  "comparacion_pareada": [
+    {
+      "perfil": "candidato",
+      "metodo": "baseline",
+      "tipo": "ganancia_3db",
+      "canciones": 14,
+      "originales_no_marcados": 12,
+      "nuevas_marcas": 0,
+      "proporcion_nueva_marca": 0.0,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": -4.6552068549183494e-10
+    },
+    {
+      "perfil": "candidato",
+      "metodo": "baseline",
+      "tipo": "grave_1p5db",
+      "canciones": 14,
+      "originales_no_marcados": 12,
+      "nuevas_marcas": 0,
+      "proporcion_nueva_marca": 0.0,
+      "de_marcado_a_no_marcado": 1,
+      "cambio_medio_score": -0.3029486889943364
+    },
+    {
+      "perfil": "candidato",
+      "metodo": "baseline",
+      "tipo": "grave_6db",
+      "canciones": 14,
+      "originales_no_marcados": 12,
+      "nuevas_marcas": 0,
+      "proporcion_nueva_marca": 0.0,
+      "de_marcado_a_no_marcado": 2,
+      "cambio_medio_score": -0.867372776262252
+    },
+    {
+      "perfil": "candidato",
+      "metodo": "baseline",
+      "tipo": "presencia_6db",
+      "canciones": 14,
+      "originales_no_marcados": 12,
+      "nuevas_marcas": 2,
+      "proporcion_nueva_marca": 0.16666666666666666,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": 2.688976388760807
+    },
+    {
+      "perfil": "candidato",
+      "metodo": "ml",
+      "tipo": "ganancia_3db",
+      "canciones": 14,
+      "originales_no_marcados": 14,
+      "nuevas_marcas": 0,
+      "proporcion_nueva_marca": 0.0,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": -1.211516133446468e-08
+    },
+    {
+      "perfil": "candidato",
+      "metodo": "ml",
+      "tipo": "grave_1p5db",
+      "canciones": 14,
+      "originales_no_marcados": 14,
+      "nuevas_marcas": 0,
+      "proporcion_nueva_marca": 0.0,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": 0.011732103242533804
+    },
+    {
+      "perfil": "candidato",
+      "metodo": "ml",
+      "tipo": "grave_6db",
+      "canciones": 14,
+      "originales_no_marcados": 14,
+      "nuevas_marcas": 1,
+      "proporcion_nueva_marca": 0.07142857142857142,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": 0.2590260034817217
+    },
+    {
+      "perfil": "candidato",
+      "metodo": "ml",
+      "tipo": "presencia_6db",
+      "canciones": 14,
+      "originales_no_marcados": 14,
+      "nuevas_marcas": 1,
+      "proporcion_nueva_marca": 0.07142857142857142,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": 0.501372975314838
+    },
+    {
+      "perfil": "vigente",
+      "metodo": "baseline",
+      "tipo": "ganancia_3db",
+      "canciones": 14,
+      "originales_no_marcados": 10,
+      "nuevas_marcas": 0,
+      "proporcion_nueva_marca": 0.0,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": 2.678368209758324e-09
+    },
+    {
+      "perfil": "vigente",
+      "metodo": "baseline",
+      "tipo": "grave_1p5db",
+      "canciones": 14,
+      "originales_no_marcados": 10,
+      "nuevas_marcas": 0,
+      "proporcion_nueva_marca": 0.0,
+      "de_marcado_a_no_marcado": 1,
+      "cambio_medio_score": -0.3462109845792249
+    },
+    {
+      "perfil": "vigente",
+      "metodo": "baseline",
+      "tipo": "grave_6db",
+      "canciones": 14,
+      "originales_no_marcados": 10,
+      "nuevas_marcas": 0,
+      "proporcion_nueva_marca": 0.0,
+      "de_marcado_a_no_marcado": 3,
+      "cambio_medio_score": -0.8401757921496946
+    },
+    {
+      "perfil": "vigente",
+      "metodo": "baseline",
+      "tipo": "presencia_6db",
+      "canciones": 14,
+      "originales_no_marcados": 10,
+      "nuevas_marcas": 2,
+      "proporcion_nueva_marca": 0.2,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": 1.104580425011035
+    },
+    {
+      "perfil": "vigente",
+      "metodo": "ml",
+      "tipo": "ganancia_3db",
+      "canciones": 14,
+      "originales_no_marcados": 11,
+      "nuevas_marcas": 0,
+      "proporcion_nueva_marca": 0.0,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": -3.2967454956432466e-08
+    },
+    {
+      "perfil": "vigente",
+      "metodo": "ml",
+      "tipo": "grave_1p5db",
+      "canciones": 14,
+      "originales_no_marcados": 11,
+      "nuevas_marcas": 0,
+      "proporcion_nueva_marca": 0.0,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": 0.045934577056881566
+    },
+    {
+      "perfil": "vigente",
+      "metodo": "ml",
+      "tipo": "grave_6db",
+      "canciones": 14,
+      "originales_no_marcados": 11,
+      "nuevas_marcas": 7,
+      "proporcion_nueva_marca": 0.6363636363636364,
+      "de_marcado_a_no_marcado": 0,
+      "cambio_medio_score": 0.5027228293487079
+    },
+    {
+      "perfil": "vigente",
+      "metodo": "ml",
+      "tipo": "presencia_6db",
+      "canciones": 14,
+      "originales_no_marcados": 11,
+      "nuevas_marcas": 4,
+      "proporcion_nueva_marca": 0.36363636363636365,
+      "de_marcado_a_no_marcado": 1,
+      "cambio_medio_score": 0.1550995967258464
+    }
+  ]
+}
