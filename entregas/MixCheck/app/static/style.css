@@ -71,6 +71,7 @@
     .band-name { font-weight:650; display:block; font-size:14px; }
     .frequency { color:var(--muted); display:block; font-size:11px; }
     .observed-note { display:block; color:#815018; font-size:10px; font-weight:650; }
+    .similarity-note { display:block; font-size:11px; font-weight:650; }
     .measured-value { font-weight:750; color:var(--green); font-size:16px; }
     .range-value { color:var(--muted); font-size:12px; }
     .delta-value { font-weight:600; font-size:13px; }
@@ -161,7 +162,7 @@ input[type=file] { max-width:100%; font-size:12px; margin-bottom:12px; }
 [data-tone=red] {--tone:#a02732;--tone-bg:#fce8e7}
 #similarity-legend li {color:var(--tone);background:var(--tone-bg);border-radius:4px;padding:3px 7px;font-size:11px;font-weight:650}
 #bands tr[data-tone] {background:var(--tone-bg)}
-#bands tr[data-tone] .observed-note,#bands tr[data-tone] .measured-value,#bands tr[data-tone] .delta-value {color:var(--tone)}
+#bands tr[data-tone] .similarity-note,#bands tr[data-tone] .measured-value,#bands tr[data-tone] .delta-value {color:var(--tone)}
 #bands tr[data-tone] .measured-marker {background:var(--tone);box-shadow:0 0 0 1px var(--tone)}
 #tonal-table[data-personal=true] :is(col.range,th:nth-child(5),td:nth-child(5)) {display:none}
 #tonal-table[data-personal=true] :is(col.band,col.plot) {width:25%}

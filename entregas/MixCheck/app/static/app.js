@@ -341,12 +341,14 @@ function renderTonal(passage) {
   const hasPersonal=Boolean(personal&&hasMetrics);
   const referenceLabel=$('reference-choice').value==='mediana'?'Mediana propia':'Referencia';
   $('tonal-table').dataset.personal=String(hasPersonal);
-  $('tonal-reference-controls').hidden=!hasPersonal;
+  $('tonal-reference-controls').hidden=!hasPersonal&&!hasProfile;
+  $('tonal-personal-choice').hidden=!hasPersonal;
   $('legend').hidden=!hasProfile||hasPersonal;
   $('tonal-center-label').textContent=hasPersonal?referenceLabel:'Mediana';
   $('tonal-delta-label').textContent=hasPersonal?'Δ referencia':'Δ mediana';
-  $('range-note').textContent=hasPersonal?'Color según la diferencia relativa a la referencia, con un mínimo de 1 pp en el denominador para bandas con poca energía. La escala orienta la escucha. Δ en puntos porcentuales (pp).':
-    hasProfile?`Rango observado en ${report.perfil.canciones_ajuste} canciones de ajuste. No es un objetivo de mezcla. Δ en puntos porcentuales (pp).`:'Sin comparación: — significa no disponible, nunca cero. Las mediciones se conservan.';
+  const colorNote=`El color indica cercanía a ${hasPersonal?'la referencia seleccionada':'la mediana del perfil'}, con un mínimo de 1 pp en el denominador. Δ en puntos porcentuales (pp).`;
+  $('range-note').textContent=hasPersonal?colorNote:
+    hasProfile?`${colorNote} P05–P95 es el rango observado en ${report.perfil.canciones_ajuste} canciones de ajuste.`:'Sin comparación: — significa no disponible, nunca cero. Las mediciones se conservan.';
   $('bands').replaceChildren();
   if(!hasMetrics) return;
   for(const [key,label,frequency] of BANDS) {
@@ -354,12 +356,13 @@ function renderTonal(passage) {
     const center=hasPersonal?personal[key]:fixed?.mediana_perfil;
     const row=document.createElement('tr'); row.dataset.metric=key; row.dataset.value=value;
     const range=hasPersonal?null:fixed;
-    const tone=hasPersonal?tonalCloseness(value,center):null;
+    const tone=center!==undefined?tonalCloseness(value,center):null;
     if(tone) row.dataset.tone=tone.color;
-    const note=tone?`${tone.label} · ${fmt(tone.distance)} %`:range&&value>range.p95_perfil?'Sobre P95 observado':range&&value<range.p05_perfil?'Bajo P05 observado':'';
+    const distanceNote=tone?`<span class="similarity-note">${tone.label} · ${fmt(tone.distance)} %</span>`:'';
+    const rangeNote=range&&value>range.p95_perfil?'Sobre P95 observado':range&&value<range.p05_perfil?'Bajo P05 observado':'';
     const bandRange=range?`<span class="observed-range" style="left:${range.p05_perfil}%;width:${range.p95_perfil-range.p05_perfil}%"></span>`:'';
     const marker=center!==undefined?`<span class="median-marker" style="left:${center}%"></span>`:'';
-    row.innerHTML=`<td><span class="band-name">${label}</span><span class="frequency">${frequency}</span><span class="observed-note">${note}</span></td><td><div class="track" aria-hidden="true">${bandRange}${marker}<span class="measured-marker" style="left:${value}%"></span></div></td><td class="measured-value">${fmt(value)} %</td><td>${center!==undefined?fmt(center)+' %':'—'}</td><td>${range?fmt(range.p05_perfil)+'–'+fmt(range.p95_perfil)+' %':'—'}</td><td class="delta-value">${center!==undefined?fmt(value-center,true)+' pp':'—'}</td>`;
+    row.innerHTML=`<td><span class="band-name">${label}</span><span class="frequency">${frequency}</span>${distanceNote}${rangeNote?`<span class="observed-note">${rangeNote}</span>`:''}</td><td><div class="track" aria-hidden="true">${bandRange}${marker}<span class="measured-marker" style="left:${value}%"></span></div></td><td class="measured-value">${fmt(value)} %</td><td>${center!==undefined?fmt(center)+' %':'—'}</td><td>${range?fmt(range.p05_perfil)+'–'+fmt(range.p95_perfil)+' %':'—'}</td><td class="delta-value">${center!==undefined?fmt(value-center,true)+' pp':'—'}</td>`;
     addMetricHelp(row.querySelector('.band-name'),label,METRIC_HELP[key],row);
     $('bands').append(row);
   }

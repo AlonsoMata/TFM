@@ -42,7 +42,7 @@
 <div id="passage-notice" class="notice" hidden></div>
 <div id="measurements"><section class="passage-player" aria-label="Escucha del pasaje"><button id="play-passage" class="secondary" type="button" aria-describedby="playback-interval" aria-pressed="false">Escuchar pasaje</button><span id="playback-interval"></span><span id="playback-message" role="status"></span></section><div class="panel"><div class="panel-top"><div><h2 id="tonal-title">Balance tonal</h2><p>Energía por banda · misma escala de 0 a 100 %</p></div><div class="legend" id="legend"><span><i class="legend-dot"></i>Medido</span><span><i class="legend-line"></i>Mediana</span><span><i class="legend-range"></i>P05–P95 observado</span></div></div>
 <div id="tonal-reference-controls" class="tonal-reference-controls" hidden>
-  <label for="reference-choice">Referencia de comparación</label><select id="reference-choice"></select>
+  <div id="tonal-personal-choice" hidden><label for="reference-choice">Referencia de comparación</label><select id="reference-choice"></select></div>
   <ul id="similarity-legend" aria-label="Escala de distancia relativa"></ul>
 </div>
 <table id="tonal-table" aria-labelledby="tonal-title"><colgroup><col class="band"><col class="plot"><col class="measured"><col class="median"><col class="range"><col class="delta"></colgroup><thead><tr><th>Banda</th><th><span class="scale-labels"><span>0 %</span><span>50 %</span><span>100 %</span></span></th><th id="help-measured">Medido</th><th id="help-median"><span id="tonal-center-label">Mediana</span></th><th id="help-range">P05–P95</th><th id="help-delta"><span id="tonal-delta-label">Δ mediana</span></th></tr></thead><tbody id="bands"></tbody></table><div id="range-note" class="panel-foot"></div></div>

@@ -36,6 +36,8 @@ El usuario puede elegir hasta cinco MP3 de referencia, de 25 MiB cada uno, esté
 
 El informe conserva las mediciones cuando una referencia falla y explica el motivo. El selector del balance tonal muestra cada referencia válida y, con dos o más, su mediana por métrica. El color de cada una de las seis bandas se asigna con la distancia `100 × |medido − referencia| / max(referencia, 1 pp)`, donde ambos valores de energía se expresan como porcentajes. El mínimo del denominador evita exagerar diferencias pequeñas en bandas con poca energía. Morado hasta el 5 %, verde hasta el 15 %, naranja hasta el 35 % y rojo por encima. Son umbrales visuales elegidos para orientar la escucha. El delta con signo sigue expresándose en puntos porcentuales.
 
+Al usar el perfil fijo, la misma escala de colores toma como referencia la mediana de cada banda. La columna P05–P95 y los avisos sobre el rango observado se muestran por separado.
+
 La comparación funciona también en reguetón y en cualquier otra etapa o estilo declarado. Las subidas se usan en la sesión de análisis. El perfil fijo conserva su propio cálculo y no incorpora las subidas.
 
 La ampliación pasó 42 pruebas. El [recorrido en Chromium](verificacion_ondas_y_balance.json) usa dos MP3 sintéticos y comprueba el dibujo de la onda, el arrastre, el teclado, la escucha del intervalo, la mediana y la actualización de los colores al cambiar de referencia.

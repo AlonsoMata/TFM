@@ -58,6 +58,13 @@ def main():
                     expect(page.locator('#result')).to_be_visible(timeout=180000)
                     expect(page.locator('#analyze')).to_be_enabled()
                     expect(page.locator('#bands tr')).to_have_count(6)
+                    expect(page.locator('#bands tr[data-tone]')).to_have_count(6)
+                    expect(page.locator('#bands tr[data-tone="red"]').first).to_be_visible()
+                    expect(page.locator('#bands .observed-note').first).to_be_visible()
+                    expect(page.locator('#bands .observed-range')).to_have_count(6)
+                    expect(page.locator('#similarity-legend')).to_be_visible()
+                    expect(page.locator('#reference-choice')).to_be_hidden()
+                    expect(page.locator('#range-note')).to_contain_text('mediana del perfil')
                     expect(page.locator('.metric-card')).to_have_count(4)
                     expect(page.locator('.metric-reference')).to_have_count(4)
                     loudness=page.locator('.metric-card[data-metric="lufs_i"]')
@@ -114,6 +121,8 @@ def main():
                     page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
                     expect(page.locator('#passage-notice')).to_contain_text('Contexto no comparable')
                     assert page.locator('#bands td:nth-child(4)').all_text_contents() == ['—']*6
+                    expect(page.locator('#bands tr[data-tone]')).to_have_count(0)
+                    expect(page.locator('#similarity-legend')).to_be_hidden()
                     expect(page.locator('.metric-card')).to_have_count(4)
                     expect(page.locator('.metric-reference')).to_have_count(0)
                     page.locator('#group').select_option('reggaeton')
@@ -188,6 +197,7 @@ def main():
                   'referencias_personales_mediana_individual_y_reggaeton':True,
                   'onda_seleccion_arrastrable_teclado_y_escucha_referencia':True,'cercania_relativa_por_banda_y_cambio_de_referencia':True,
                   'explicacion_del_modelo_y_escucha_por_pasaje':True,
+                  'colores_del_perfil_fijo_con_rango_observado':True,
                   'error_simulado_sin_resultados_antiguos':True,'errores_javascript':errors,'perfil_version':manifest['version']}
         args.evidencia.parent.mkdir(parents=True,exist_ok=True)
         args.evidencia.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
