@@ -95,6 +95,21 @@ def main():
                     expect(page.locator('#experimental')).to_be_visible(); page.locator('#experimental summary').click()
                     expect(page.locator('#experimental-score')).not_to_be_empty()
                     expect(page.locator('#experimental-order')).to_contain_text('Orden exploratorio')
+                    expect(page.locator('#experimental-passage')).to_contain_text('A · 0–20 s')
+                    expect(page.locator('.experimental-finding').first).to_contain_text('Distancia simulada')
+                    expect(page.locator('.experimental-finding').first).to_contain_text('Qué escuchar')
+                    expect(page.locator('.experimental-finding').first).to_contain_text('Qué probar')
+                    page.locator('#experimental-play').click()
+                    expect(page.locator('#experimental-playback')).to_contain_text('Reproduciendo pasaje')
+                    assert page.evaluate('window.mixcheckPlayback.at(-1)') == [0, 0, 20]
+                    request_count = len(requests)
+                    page.locator('.passage-tab').nth(1).click()
+                    expect(page.locator('#experimental-passage')).to_contain_text('B · 20–40 s')
+                    expect(page.locator('#experimental-play')).to_have_attribute('aria-pressed', 'false')
+                    expect(page.locator('.experimental-finding').first).to_be_visible()
+                    assert len(requests) == request_count
+                    args.captura.parent.mkdir(parents=True,exist_ok=True)
+                    page.screenshot(path=str(args.captura),full_page=True)
                     page.locator('#stage').select_option('mezcla'); expect(page.locator('#result')).to_be_hidden()
                     page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
                     expect(page.locator('#passage-notice')).to_contain_text('Contexto no comparable')
@@ -149,8 +164,6 @@ def main():
                     page.locator('#reference-choice').select_option('1')
                     page.locator('.passage-tab').nth(1).click()
                     expect(page.locator('#reference-choice')).to_have_value('1')
-                    args.captura.parent.mkdir(parents=True,exist_ok=True)
-                    page.screenshot(path=str(args.captura),full_page=True)
                     page.locator('#clear-references').click()
                     expect(page.locator('#result')).to_be_hidden()
                     page.locator('#group').select_option('hip_hop_instrumental')
@@ -174,6 +187,7 @@ def main():
                   'comparacion_del_contexto_y_ausencia_fuera_del_perfil':True,'experimental_explicito':True,'contexto_no_comparable':True,'resultado_parcial':True,
                   'referencias_personales_mediana_individual_y_reggaeton':True,
                   'onda_seleccion_arrastrable_teclado_y_escucha_referencia':True,'cercania_relativa_por_banda_y_cambio_de_referencia':True,
+                  'explicacion_del_modelo_y_escucha_por_pasaje':True,
                   'error_simulado_sin_resultados_antiguos':True,'errores_javascript':errors,'perfil_version':manifest['version']}
         args.evidencia.parent.mkdir(parents=True,exist_ok=True)
         args.evidencia.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

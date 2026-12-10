@@ -19,7 +19,8 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from perfil_mvp import load, prepare, validator
-from perfil_audio import METRICS
+from perfil_audio import METRICS, load_profile
+from explicar_perfil import explain_passages
 import preparar_datos as datos
 
 MAX_BYTES = 50 * 1024 * 1024
@@ -249,6 +250,7 @@ class Handler(BaseHTTPRequestHandler):
             acquired = self.server.analysis_lock.acquire(blocking=False)
             if not acquired:
                 return self.send(409, {"error": "Ya hay un análisis en curso. Espera a que termine."})
+            explanation_error = None
             with tempfile.TemporaryDirectory(prefix="mixcheck-mvp-") as temporary:
                 directory = Path(temporary)
                 target_dir = directory / "principal"
@@ -270,7 +272,14 @@ class Handler(BaseHTTPRequestHandler):
                 payload = {"informe": report, "perfil_version": self.server.version}
                 if reference_files:
                     payload["referencias_usuario"] = compare_references(reference_files, report["sha256"])
-            self.server.record(request_id, started, "informe", statuses)
+                if self.server.manifest and any(p["puntuacion_ml"] is not None for p in report["pasajes"]):
+                    try:
+                        profile, _ = load_profile(self.server.profile_path)
+                        if profile is not None:
+                            payload["detalle_experimental"] = explain_passages(report, profile)
+                    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                        explanation_error = type(exc).__name__
+            self.server.record(request_id, started, "informe", statuses, error_type=explanation_error)
             code = 200
         except (InputError, ValueError, TypeError) as exc:
             self.server.record(request_id, started, "entrada_rechazada", error_type=type(exc).__name__)

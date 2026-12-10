@@ -19,6 +19,8 @@ from scipy.io import wavfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.server import AnalysisError, Handler, MixCheckServer, run_analysis, validate_config
+from explicar_perfil import explain_passages, spectral_variant
+from perfil_audio import BANDS, scores
 from perfil_mvp import EVIDENCE, load, prepare, validator, verify_profile
 
 
@@ -66,6 +68,32 @@ class ProfileReleaseTests(unittest.TestCase):
         report['pasajes'][0]['puntuacion_ml'] = 1
         self.assertTrue(list(check.iter_errors(report)))
 
+    def test_explanation_prioritizes_crest_perturbation_and_leaves_typical_passage_without_fix(self):
+        profile, _ = verify_profile()
+        report = json.loads((EVIDENCE / 'informe_experimental.json').read_text(encoding='utf-8'))
+        original, changed = report['pasajes']
+        changed['metricas']['cresta_db'] += 48
+        _, distances, _ = scores(profile, [changed['metricas']])
+        changed.update(puntuacion_ml=float(distances[0]), marca_ml=True)
+        snapshot = copy.deepcopy(report)
+        detail = explain_passages(report, profile)
+        self.assertEqual(report, snapshot)
+        self.assertEqual(detail['pasajes'][original['pasaje_id']]['hallazgos'], [])
+        crest = detail['pasajes'][changed['pasaje_id']]['hallazgos'][0]
+        self.assertEqual((crest['dimension'], crest['direccion']), ('cresta_db', 'alto'))
+        self.assertAlmostEqual(crest['centro_modelo'], profile['escalado'].mean_[-2])
+        self.assertGreater(crest['reduccion'], 0)
+        changed['puntuacion_ml'] += 0.1
+        with self.assertRaisesRegex(ValueError, 'no reproduce'):
+            explain_passages(report, profile)
+
+    def test_spectral_counterfactual_preserves_the_composition(self):
+        means = dict(zip(BANDS, [10, 30, 20, 20, 15, 5]))
+        adjusted = spectral_variant(means, BANDS[2:4], 20)
+        self.assertAlmostEqual(sum(adjusted.values()), 100)
+        self.assertAlmostEqual(sum(adjusted[key] for key in BANDS[2:4]), 20)
+        self.assertAlmostEqual(adjusted[BANDS[1]] / adjusted[BANDS[0]], 3)
+
 
 class MvpIntegrationTests(unittest.TestCase):
     @classmethod
@@ -109,6 +137,7 @@ class MvpIntegrationTests(unittest.TestCase):
         report = body['informe']; validator().validate(report)
         self.assertEqual([p['estado'] for p in report['pasajes']], ['comparacion_valida'] * 2)
         self.assertTrue(all(p['puntuacion_ml'] is None for p in report['pasajes']))
+        self.assertNotIn('detalle_experimental', body)
         self.assertTrue(all(not path.exists() for path in directories))
 
     def test_one_incomplete_passage_preserves_valid_one(self):
@@ -138,6 +167,7 @@ class MvpIntegrationTests(unittest.TestCase):
         self.assertEqual(code, 200, body)
         report = body['informe']
         self.assertEqual(report['grupo_declarado'], 'reggaeton')
+        self.assertNotIn('detalle_experimental', body)
         self.assertTrue(all(p['estado'] == 'sin_perfil_comparable' and p['puntuacion_ml'] is None
                             for p in report['pasajes']))
         personal = body['referencias_usuario']
@@ -178,6 +208,23 @@ class MvpIntegrationTests(unittest.TestCase):
         self.assertEqual(body['informe']['modo'], 'experimental')
         self.assertTrue(all(p['puntuacion_ml'] is not None for p in body['informe']['pasajes']))
         self.assertEqual(len(body['informe']['orden_escucha_sugerido']), 2)
+        detail = body['detalle_experimental']
+        self.assertGreater(detail['umbral'], 0)
+        self.assertEqual(set(detail['pasajes']), {p['pasaje_id'] for p in body['informe']['pasajes']})
+        for passage in body['informe']['pasajes']:
+            findings = detail['pasajes'][passage['pasaje_id']]['hallazgos']
+            self.assertTrue(findings)
+            self.assertEqual(findings, sorted(findings, key=lambda finding: finding['reduccion'], reverse=True))
+            for finding in findings:
+                self.assertAlmostEqual(finding['distancia_simulada'] + finding['reduccion'], passage['puntuacion_ml'])
+                self.assertTrue(finding['escucha'] and finding['prueba'])
+
+    def test_unavailable_explanation_keeps_valid_report(self):
+        with patch('app.server.explain_passages', side_effect=ValueError('fallo simulado')):
+            code, body = self.post(self.config(experimental=True))
+        self.assertEqual(code, 200, body)
+        self.assertNotIn('detalle_experimental', body)
+        self.assertTrue(body['informe']['orden_escucha_sugerido'])
 
     def test_audio_already_in_profile_is_descriptive_without_ml(self):
         import joblib

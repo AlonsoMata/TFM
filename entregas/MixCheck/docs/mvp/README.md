@@ -46,11 +46,21 @@ La vista distingue `comparacion_valida`, `audio_invalido`, `sin_perfil_disponibl
 
 El modo por defecto es **descriptivo**. La casilla experimental solicita `--experimental`. Solo se muestra distancia y orden cuando el JSON los devuelve. `mostrar_ml=false` sigue siendo el estado del perfil publicado. La [evaluación complementaria](../../resultados/segundo_productor/README.md) contrasta el mismo perfil con otro productor. Los rangos del corpus y las marcas describen atipicidad, y la validación con audio sintético comprueba la integración.
 
+### Explicación del detalle experimental
+
+El panel muestra el intervalo, la distancia, el umbral calibrado y el reproductor del pasaje. Si el pasaje supera el umbral, presenta hasta dos hallazgos con el valor medido y el centro del modelo, el cambio de distancia simulado, una pregunta de escucha y una prueba reversible. Si la distancia queda dentro del umbral, propone escuchar en contexto y omite ajustes específicos.
+
+El [recorrido en Chromium](verificacion_explicaciones.json) comprueba las tarjetas, la reproducción del intervalo y el cambio de pasaje sin otra petición. Las pruebas verifican también el cierre al 100 % de las simulaciones tonales y la conservación del informe si falla la explicación.
+
+[El explicador](../../scripts/explicar_perfil.py) usa el artefacto verificado y reproduce la distancia original antes de interpretar el resultado. Prueba acercar al centro del modelo una de las seis dimensiones interpretables por vez. Las cuatro partes del balance son subgrave, grave, medios y presencia/agudos. Las otras dos dimensiones son el factor de cresta y el rango RMS. Al sustituir una parte tonal reescala las restantes de forma proporcional para preservar su suma del 100 %. Después reevalúa con el cálculo original y ordena por la reducción de distancia. El filtro visual exige una reducción de al menos 0,10 unidades y 5 % de la distancia original. Ese filtro regula cuánta evidencia se muestra.
+
+Los valores simulados describen cambios en los descriptores y corresponden al centro del perfil fijo. Su diferencia en dB o pp no equivale a la ganancia que se aplicaría con un ecualizador. Los hallazgos se evalúan de uno en uno. La reducción de sus distancias no se suma, y las sugerencias son reglas auditivas que se muestran según la dimensión y el sentido que destacó el modelo. La evaluación musical de E03 midió sensibilidad a alteraciones controladas. La utilidad de los consejos en sesiones de mezcla queda pendiente de una evaluación con productores.
+
 ## Adaptador local
 
 [app/server.py](../../app/server.py) utiliza HTTP local, enlazado exclusivamente a `127.0.0.1`. Sirve una lista fija de recursos. El cuerpo contiene los bytes del archivo principal seguidos por los de cada referencia, en el orden y con los tamaños declarados en la configuración. Se comprueban límites, origen y Host local antes de procesar. Las referencias usan el mismo extractor de métricas de E03 y validan el códec MP3. Los archivos con los mismos bytes que el objetivo u otra referencia válida se descartan.
 
-Cada petición usa un `TemporaryDirectory` independiente. El adaptador invoca el CLI con una lista de argumentos, `shell=False` y límite de 180 s. El perfil procede del registro local verificado. El audio principal, las referencias y el JSON temporal se eliminan al terminar, también si se produce un error. El envoltorio HTTP devuelve `perfil_version` e `informe` validado contra el esquema de E03. Cuando se adjuntan referencias, añade `referencias_usuario` con los intervalos, las métricas válidas, los motivos de descarte y la mediana por métrica.
+Cada petición usa un `TemporaryDirectory` independiente. El adaptador invoca el CLI con una lista de argumentos, `shell=False` y límite de 180 s. El perfil procede del registro local verificado. El audio principal, las referencias y el JSON temporal se eliminan al terminar, también si se produce un error. El envoltorio HTTP devuelve `perfil_version` e `informe` validado contra el esquema de E03. Si hay una explicación calculada, añade `detalle_experimental` con el umbral y los hallazgos por `pasaje_id`. Si el cálculo de la explicación falla, el informe y su puntuación siguen disponibles. Cuando se adjuntan referencias, añade `referencias_usuario` con los intervalos, las métricas válidas, los motivos de descarte y la mediana por métrica.
 
 La aplicación es una demo local de un usuario. Incluye reproducción del pasaje seleccionado del archivo principal. La estructura musical se indica manualmente mediante los inicios de los pasajes.
 

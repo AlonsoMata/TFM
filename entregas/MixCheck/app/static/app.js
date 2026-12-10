@@ -30,7 +30,7 @@ const TONE_LEVELS=[
   {limit:35, color:'orange', label:'Diferencia moderada', range:'>15–35 %'},
   {limit:Infinity, color:'red', label:'Lejos', range:'>35 %'}
 ];
-let report=null, personalReferences=null, busy=false, revision=0, selected=null, rowCounter=0;
+let report=null, personalReferences=null, experimentalDetail=null, busy=false, revision=0, selected=null, rowCounter=0;
 
 let audioContext=null, playbackSource=null, playbackToken=0, analyzedAudio=null, decodedClip=null, activePlayer=null;
 let waveformRevision=0, waveformQueue=Promise.resolve();
@@ -124,11 +124,13 @@ async function playClip(file,startSeconds,clipDuration,button,status,label) {
     status.textContent='El navegador no pudo reproducir este archivo.';
   }
 }
-$('play-passage').addEventListener('click',()=>{
+function playSelected(button,status) {
   const passage=report?.pasajes.find(p=>p.pasaje_id===selected);
   if(!analyzedAudio||!passage||!Object.keys(passage.metricas).length) return;
-  playClip(analyzedAudio,passage.inicio_s,passage.duracion_s,$('play-passage'),$('playback-message'),'Escuchar pasaje');
-});
+  playClip(analyzedAudio,passage.inicio_s,passage.duracion_s,button,status,'Escuchar pasaje');
+}
+$('play-passage').addEventListener('click',()=>playSelected($('play-passage'),$('playback-message')));
+$('experimental-play').addEventListener('click',()=>playSelected($('experimental-play'),$('experimental-playback')));
 addMetricHelp($('help-measured'),'valor medido','Porcentaje de la energía analizada del pasaje en esta banda. Las seis bandas suman 100 %.');
 addMetricHelp($('help-median'),'valor de comparación','Energía de la referencia elegida o mediana de las referencias. Con el perfil fijo se usa la mediana de sus canciones de ajuste.');
 addMetricHelp($('help-range'),'rango P05–P95','Entre los percentiles 5 y 95 del corpus de ajuste. Describe ese conjunto de pistas.');
@@ -143,7 +145,7 @@ for(const level of TONE_LEVELS) {
 function message(text,error=false) { $('message').textContent=text; $('message').hidden=false; $('message').classList.toggle('error',error); }
 function invalidate() {
   stopPlayback();hideTooltip();analyzedAudio=null;
-  revision++; report=null; personalReferences=null; selected=null; $('result').hidden=true; $('status').textContent='Sin analizar';
+  revision++; report=null; personalReferences=null; experimentalDetail=null; selected=null; $('result').hidden=true; $('status').textContent='Sin analizar';
   $('bands').replaceChildren(); $('context').replaceChildren(); $('experimental').open=false;
   $('file-name').textContent=$('audio').files[0]?.name||'Sin archivo';
   if(!busy) message('Configuración actualizada. Pulsa Analizar para obtener un informe nuevo.');
@@ -366,6 +368,39 @@ function passageStatus(passage) {
   if(personalReferences?.n_validas&&Object.keys(passage.metricas).length) return 'Comparación con referencia';
   return STATES[passage.estado];
 }
+function renderExperimental(passage) {
+  const scored=typeof passage.puntuacion_ml==='number';
+  $('experimental').hidden=!scored;
+  const list=$('experimental-findings');
+  list.replaceChildren();
+  if(!scored) return;
+  const explanation=experimentalDetail?.pasajes[passage.pasaje_id];
+  const findings=explanation?.hallazgos??[];
+  $('experimental-passage').textContent=`${passage.nombre} · ${referenceInterval(passage.inicio_s,passage.fin_s)}`;
+  const threshold=experimentalDetail?` · umbral ${fmt(experimentalDetail.umbral)}`:'';
+  $('experimental-score').textContent=`Distancia ${fmt(passage.puntuacion_ml)}${threshold} · ${passage.marca_ml?'por encima del umbral':'dentro del umbral'}`;
+  $('experimental-order').textContent=report.orden_escucha_sugerido? `Orden exploratorio: ${report.orden_escucha_sugerido.map(id=>{
+    const cut=report.pasajes.find(item=>item.pasaje_id===id);
+    return `${cut.nombre} (${referenceInterval(cut.inicio_s,cut.fin_s)})`;
+  }).join(' → ')}`:'';
+  list.hidden=!findings.length;
+  $('experimental-method').hidden=!findings.length;
+  const notice=$('experimental-message');
+  notice.hidden=Boolean(findings.length);
+  if(!explanation) notice.textContent='La explicación detallada no está disponible para esta puntuación.';
+  else if(!passage.marca_ml) notice.textContent='El modelo no destaca este pasaje para una revisión prioritaria. Si quieres comprobarlo, escúchalo en el contexto de la canción.';
+  else notice.textContent='El pasaje supera el umbral. Ningún cambio aislado de los evaluados reduce suficientemente la distancia. Escucha el pasaje antes de elegir un ajuste.';
+  for(const finding of findings) {
+    const card=$('experimental-finding').content.firstElementChild.cloneNode(true);
+    const unit=finding.unidad_delta==='pp'?'%':finding.unidad_delta;
+    card.querySelector('h3').textContent=`${finding.etiqueta} · ${finding.direccion==='alto'?'por encima':'por debajo'} del centro`;
+    card.querySelector('.experimental-measure').textContent=`Pasaje ${fmt(finding.medido)} ${unit} · centro del modelo ${fmt(finding.centro_modelo)} ${unit} · ${fmt(finding.medido-finding.centro_modelo,true)} ${finding.unidad_delta}`;
+    card.querySelector('.experimental-effect').textContent=`Distancia simulada de ${fmt(passage.puntuacion_ml)} a ${fmt(finding.distancia_simulada)} · baja ${fmt(finding.reduccion)}`;
+    card.querySelector('.experimental-listen').textContent=finding.escucha;
+    card.querySelector('.experimental-trial').textContent=finding.prueba;
+    list.append(card);
+  }
+}
 function renderPassage(id) {
   stopPlayback();hideTooltip();
   const p=report.pasajes.find(p=>p.pasaje_id===id); selected=id;
@@ -412,12 +447,11 @@ function renderPassage(id) {
     const info=LABELS[key], d=p.diferencias[key];
     $('listening-text').textContent=`${info.name}${info.frequency?' ('+info.frequency+')':''}: ${fmt(p.metricas[key])} ${info.unit}, ${fmt(d.delta,true)} ${d.unidad_delta} respecto a la mediana. Escucha ${p.inicio_s}–${p.fin_s} s y valora si esta diferencia encaja con tu intención. No identifica un instrumento ni prescribe una corrección.`;
   } else $('listening-text').textContent=`Escucha el intervalo ${p.inicio_s}–${p.fin_s} s.${hasPersonal?' Revisa primero las bandas con mayor diferencia frente a la referencia y valora si encajan con tu intención.':' Consulta sus mediciones.'}`;
-  const scored=typeof p.puntuacion_ml==='number'; $('experimental').hidden=!scored;
-  $('experimental-score').textContent=scored?`${p.nombre}: ${fmt(p.puntuacion_ml)} · ${p.marca_ml?'con marca empírica':'sin marca empírica'}.`:'';
-  $('experimental-order').textContent=report.orden_escucha_sugerido?`Orden exploratorio: ${report.orden_escucha_sugerido.map(i=>{const cut=report.pasajes.find(q=>q.pasaje_id===i);return `${cut.nombre} (${cut.inicio_s}–${cut.fin_s} s)`;}).join(' → ')}`:'';
+  renderExperimental(p);
 }
 function render(response) {
   report=response.informe; $('result').hidden=false; $('message').hidden=true;
+  experimentalDetail=response.detalle_experimental??null;
   setupPersonalComparison(response.referencias_usuario);
   $('profile-counts').textContent=report.perfil.canciones_ajuste?`${report.perfil.canciones_ajuste} canciones de ajuste · ${report.perfil.productores_ajuste} catálogos · ${report.perfil.canciones_calibracion} de calibración`:'Perfil no disponible: se conservan las mediciones.';
   $('report-file').textContent=report.archivo; $('profile-version').textContent=`Perfil: ${response.perfil_version}`;
