@@ -124,3 +124,11 @@ input[type=file] { max-width:100%; font-size:12px; margin-bottom:12px; }
 .metric-reference { margin:9px 0 0; padding-top:7px; border-top:1px solid var(--line); font-size:12px; }
 .metric-reference dt { margin-top:4px; color:var(--muted); }
 .metric-reference dd { margin:0; color:var(--ink); font-weight:650; font-variant-numeric:tabular-nums; }
+.reference-box {margin-top: 1rem}
+#reference-inputs label {display:grid;grid-template-columns:minmax(0,1fr) 5rem;align-items:center;gap:.5rem;margin-top:.5rem;overflow-wrap:anywhere}
+#reference-inputs input {width:100%;min-width:0}
+.personal-comparison {margin-top:1rem;padding:1rem}
+.personal-comparison p,.personal-comparison ul {margin:.5rem 0;color:var(--muted)}
+.personal-comparison li {overflow-wrap:anywhere}
+.reference-scroll {overflow-x:auto;margin-top:.6rem}
+.personal-comparison th,.personal-comparison td {white-space:nowrap}

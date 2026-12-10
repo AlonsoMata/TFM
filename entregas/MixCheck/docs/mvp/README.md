@@ -30,21 +30,25 @@ python3.13 -m venv .venv-mvp
 
 ## Recorrido implementado
 
-Un archivo estéreo, de al menos 44,1 kHz y hasta 50 MiB, en WAV, MP3, FLAC, OGG, M4A, AAC o AIFF. Entre uno y doce pasajes de 20 segundos, con nombres únicos e inicio entre 0 y 86.400 s; que el inicio sea numéricamente válido no garantiza que exista un corte completo. La etapa es declarada y el perfil está fijado a hip-hop instrumental de versiones publicadas, sin selector de género ni deducción automática del estilo.
+Un archivo estéreo, de al menos 44,1 kHz y hasta 50 MiB, en WAV, MP3, FLAC, OGG, M4A, AAC o AIFF. Entre uno y doce pasajes de 20 segundos, con nombres únicos e inicio entre 0 y 86.400 s. El usuario declara el estilo y la etapa. El perfil fijo se aplica a hip-hop instrumental publicado.
+
+El usuario puede elegir hasta cinco MP3 de referencia, de 25 MiB cada uno, estéreo de al menos 44,1 kHz, con inicio independiente de un pasaje activo de 20 segundos. Límite conjunto de 150 MiB. Selecciona secciones equivalentes, por ejemplo, estribillo con estribillo. El informe conserva las mediciones cuando una referencia falla y explica el motivo. El selector presenta cada referencia válida por separado y, con dos o más, permite usar su mediana por métrica. La comparación funciona también en reguetón y en cualquier otra etapa o estilo declarado. Las subidas se usan en la sesión de análisis, sin incorporación al corpus ni ajuste del modelo.
+
+La ampliación pasó 42 pruebas y un [recorrido en Chromium](verificacion_referencias.json) con dos MP3 sintéticos, mediana, selección de una pista y cambio de pasaje.
 
 El formulario queda bloqueado mientras se analiza y se conserva después. El servidor rechaza otro análisis simultáneo. Cada cambio de entrada retira el informe anterior y exige analizar de nuevo. Cambiar de pasaje dentro del informe ya calculado no hace otra petición. «Qué escuchar» utiliza la lista real `metricas_a_escuchar`, sus medidas, deltas e intervalo; no fija medios bajos ni otra banda. No atribuye causas a instrumentos ni prescribe una EQ.
 
 La vista distingue `comparacion_valida`, `audio_invalido`, `sin_perfil_disponible`, `sin_perfil_comparable` y `audio_del_ajuste`. Un corte incompleto no borra los válidos. Sin perfil o con etapa no comparable se mantienen las medidas, sin medianas, P05–P95, deltas ni ML. Un audio de ajuste/calibración conserva su comparación descriptiva y advierte que no es inferencia independiente. Un fallo de ejecución devuelve un error y no deja resultados antiguos a la vista.
 
-El modo por defecto es **descriptivo**. La casilla experimental solicita `--experimental`; solo se muestra distancia y orden cuando el JSON los devuelve. Se conserva `mostrar_ml=false`: se evaluó un productor nuevo y el criterio previo exigía dos. Los rangos del corpus y las marcas no son notas de calidad. La [evaluación musical](../entregas/03_machine_learning.md) sigue limitada a su corpus y no se amplía con las señales sintéticas de los tests.
+El modo por defecto es **descriptivo**. La casilla experimental solicita `--experimental`. Solo se muestra distancia y orden cuando el JSON los devuelve. `mostrar_ml=false` sigue siendo el estado del perfil publicado. La [evaluación complementaria](../../resultados/segundo_productor/README.md) contrasta el mismo perfil con otro productor. Los rangos del corpus y las marcas describen atipicidad, y la validación con audio sintético comprueba la integración.
 
 ## Adaptador local
 
-[app/server.py](../../app/server.py) utiliza HTTP local, enlazado exclusivamente a `127.0.0.1`. Sirve una lista fija de recursos; no expone el árbol de archivos. Acepta bytes del audio y una configuración acotada (archivo, etapa, pasajes y modo). El navegador no envía rutas del servidor ni elige modelos. Se comprueban tamaño, nombres, etapa, números finitos, nombres únicos, origen y Host local.
+[app/server.py](../../app/server.py) utiliza HTTP local, enlazado exclusivamente a `127.0.0.1`. Sirve una lista fija de recursos. El cuerpo contiene los bytes del archivo principal seguidos por los de cada referencia, en el orden y con los tamaños declarados en la configuración. Se comprueban límites, origen y Host local antes de procesar. Las referencias usan el mismo extractor de métricas de E03 y validan el códec MP3. Los archivos con los mismos bytes que el objetivo u otra referencia válida se descartan.
 
-Cada petición usa un `TemporaryDirectory` independiente. El adaptador invoca el CLI con una lista de argumentos, `shell=False` y límite de 180 s. El perfil procede del registro local verificado, no del cliente. El audio y el JSON temporal se eliminan al terminar, también si se produce un error. Se valida la salida contra JSON Schema antes de enviarla al navegador y se retiran rutas privadas de los motivos de error. El contrato de E03 no cambia: el envoltorio HTTP añade `perfil_version` y `informe`.
+Cada petición usa un `TemporaryDirectory` independiente. El adaptador invoca el CLI con una lista de argumentos, `shell=False` y límite de 180 s. El perfil procede del registro local verificado. El audio principal, las referencias y el JSON temporal se eliminan al terminar, también si se produce un error. El envoltorio HTTP devuelve `perfil_version` e `informe` validado contra el esquema de E03. Cuando se adjuntan referencias, añade `referencias_usuario` con los intervalos, las métricas válidas, los motivos de descarte y la mediana por métrica.
 
-La aplicación es una demo local de un usuario, sin autenticación multiusuario ni despliegue público. No se ofrece como servicio de producción. No tiene reproductor, análisis mono, stems, detección de estructura musical ni comparación entre exportaciones.
+La aplicación es una demo local de un usuario. Incluye reproducción del pasaje seleccionado del archivo principal. La estructura musical se indica manualmente mediante los inicios de los pasajes.
 
 ## Perfil de la demo, reconstrucción y rollback
 

@@ -5,9 +5,9 @@ from datetime import datetime, timezone
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-import math
 from pathlib import Path
 import re
+from statistics import median
 import subprocess
 import sys
 import tempfile
@@ -19,9 +19,15 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from perfil_mvp import load, prepare, validator
+from perfil_audio import METRICS
+import preparar_datos as datos
 
 MAX_BYTES = 50 * 1024 * 1024
+MAX_REFERENCE_BYTES = 25 * 1024 * 1024
+MAX_REFERENCES = 5
+MAX_REQUEST_BYTES = 150 * 1024 * 1024
 SUFFIXES = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac", ".aif", ".aiff"}
+GROUPS = {"hip_hop_instrumental", "reggaeton", "otro"}
 
 
 class InputError(ValueError):
@@ -32,16 +38,29 @@ class AnalysisError(RuntimeError):
     pass
 
 
+def valid_name(name):
+    return (isinstance(name, str) and bool(name.strip()) and len(name) <= 160
+            and not re.search(r'[\\/:\x00-\x1f]', name))
+
+
+def valid_start(start):
+    return type(start) in (int, float) and 0 <= start <= 86400
+
+
 def validate_config(config):
-    if not isinstance(config, dict) or set(config) != {"archivo", "etapa", "pasajes", "experimental"}:
+    required = {"archivo", "etapa", "pasajes", "experimental"}
+    if not isinstance(config, dict) or not required <= set(config) <= required | {"referencias", "grupo"}:
         raise InputError("La petición debe incluir archivo, etapa, pasajes y experimental")
     name = config["archivo"]
-    if not isinstance(name, str) or not name.strip() or len(name) > 160 or re.search(r'[\\/:\x00-\x1f]', name):
+    if not valid_name(name):
         raise InputError("El nombre del archivo no es válido")
     if Path(name).suffix.lower() not in SUFFIXES:
         raise InputError("Elige WAV, MP3, FLAC, OGG, M4A, AAC o AIFF")
     if config["etapa"] not in {"publicada", "mezcla", "master", "demo"} or type(config["experimental"]) is not bool:
         raise InputError("Etapa o modo no válido")
+    group = config.get("grupo", "hip_hop_instrumental")
+    if not isinstance(group, str) or group not in GROUPS:
+        raise InputError("Estilo declarado no válido")
     passages = config["pasajes"]
     if not isinstance(passages, list) or not 1 <= len(passages) <= 12:
         raise InputError("Añade entre uno y doce pasajes")
@@ -52,10 +71,58 @@ def validate_config(config):
         label, start = passage["nombre"], passage["inicio_s"]
         if not isinstance(label, str) or not label.strip() or len(label) > 60 or label != label.strip() or re.search(r'[\x00-\x1f]', label) or label in names:
             raise InputError("Los nombres de pasaje deben ser únicos, sin controles y de 1 a 60 caracteres")
-        if type(start) not in (int, float) or not math.isfinite(start) or not 0 <= start <= 86400:
+        if not valid_start(start):
             raise InputError("El inicio debe ser un número entre 0 y 86400 segundos")
         names.add(label)
+    references = config.get("referencias", [])
+    if not isinstance(references, list) or len(references) > MAX_REFERENCES:
+        raise InputError("Añade hasta cinco referencias")
+    for ref in references:
+        if not isinstance(ref, dict) or set(ref) != {"archivo", "inicio_s", "bytes"}:
+            raise InputError("Cada referencia requiere archivo, tamaño e inicio")
+        if not valid_name(ref["archivo"]) or Path(ref["archivo"]).suffix.lower() != ".mp3":
+            raise InputError("Elige referencias en formato MP3")
+        if type(ref["bytes"]) is not int or not 0 < ref["bytes"] <= MAX_REFERENCE_BYTES:
+            raise InputError("Cada referencia debe tener entre 1 byte y 25 MiB")
+        if not valid_start(ref["inicio_s"]):
+            raise InputError("El inicio de cada referencia debe estar entre 0 y 86400 segundos")
     return config
+
+
+def copy_audio(stream, path, length):
+    with path.open("wb") as file:
+        while length:
+            chunk = stream.read(min(1024 * 1024, length))
+            if not chunk:
+                raise InputError("La transferencia de audio quedó incompleta")
+            file.write(chunk)
+            length -= len(chunk)
+
+
+def compare_references(files, target_sha256):
+    references, seen = [], {target_sha256}
+    for path, ref in files:
+        start = ref["inicio_s"]
+        row = {"archivo": ref["archivo"], "inicio_s": start, "fin_s": start + datos.DURATION,
+               "metricas": {}, "motivo": None}
+        try:
+            digest = datos.file_hash(path)
+            if digest in seen:
+                row["motivo"] = "La referencia tiene los mismos bytes que el audio principal u otra referencia válida."
+            else:
+                rate, _, codec = datos.probe(path)
+                if codec != "mp3":
+                    row["motivo"] = "El contenido del archivo debe ser MP3."
+                else:
+                    measurements = datos.describe_segment(datos.read_segment(path, start, rate), rate)
+                    row["metricas"] = {key: float(measurements[key]) for key in METRICS}
+                    seen.add(digest)
+        except (ValueError, OSError, subprocess.CalledProcessError):
+            row["motivo"] = "Comprueba que sea un MP3 estéreo de al menos 44,1 kHz con 20 segundos de audio activo desde el inicio elegido."
+        references.append(row)
+    valid = [ref["metricas"] for ref in references if ref["metricas"]]
+    center = {key: median(ref[key] for ref in valid) for key in METRICS} if valid else {}
+    return {"pistas": references, "medianas": center, "n_validas": len(valid)}
 
 
 def sanitize(report, forbidden=()):
@@ -70,7 +137,7 @@ def sanitize(report, forbidden=()):
 
 def run_analysis(audio_path, config, profile_path, output_path, runner=subprocess.run):
     command = [sys.executable, str(ROOT / "scripts/perfil_audio.py"), "analizar", "--audio", str(audio_path),
-               "--perfil", str(profile_path), "--etapa", config["etapa"], "--grupo", "hip_hop_instrumental",
+               "--perfil", str(profile_path), "--etapa", config["etapa"], "--grupo", config.get("grupo", "hip_hop_instrumental"),
                "--salida", str(output_path)]
     for passage in config["pasajes"]:
         command.append(f"--pasaje={passage['nombre']}:{passage['inicio_s']}")
@@ -171,26 +238,28 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get("Content-Type") != "application/octet-stream":
                 raise InputError("Envía un archivo de audio")
             header = self.headers.get("X-MixCheck-Config", "")
-            if len(header) > 8192:
+            if len(header) > 32768:
                 raise InputError("La configuración es demasiado larga")
             config = validate_config(json.loads(unquote(header)))
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= MAX_BYTES:
-                raise InputError("El archivo debe tener entre 1 byte y 50 MiB")
+            refs = config.get("referencias", [])
+            target_length = length - sum(ref["bytes"] for ref in refs)
+            if not 0 < target_length <= MAX_BYTES or length > MAX_REQUEST_BYTES:
+                raise InputError("El archivo principal debe tener entre 1 byte y 50 MiB y el conjunto no puede superar 150 MiB")
             acquired = self.server.analysis_lock.acquire(blocking=False)
             if not acquired:
                 return self.send(409, {"error": "Ya hay un análisis en curso. Espera a que termine."})
             with tempfile.TemporaryDirectory(prefix="mixcheck-mvp-") as temporary:
                 directory = Path(temporary)
-                audio = directory / config["archivo"]
-                remaining = length
-                with audio.open("wb") as file:
-                    while remaining:
-                        chunk = self.rfile.read(min(1024 * 1024, remaining))
-                        if not chunk:
-                            raise InputError("La transferencia del archivo quedó incompleta")
-                        file.write(chunk)
-                        remaining -= len(chunk)
+                target_dir = directory / "principal"
+                target_dir.mkdir()
+                audio = target_dir / config["archivo"]
+                copy_audio(self.rfile, audio, target_length)
+                reference_files = []
+                for index, ref in enumerate(refs):
+                    path = directory / f"referencia-{index}.mp3"
+                    copy_audio(self.rfile, path, ref["bytes"])
+                    reference_files.append((path, ref))
                 if self.server.manifest and self.server.profile_path.is_file():
                     digest = hashlib.sha256(self.server.profile_path.read_bytes()).hexdigest()
                     if digest != self.server.manifest["sha256_artefacto"]:
@@ -198,8 +267,11 @@ class Handler(BaseHTTPRequestHandler):
                 report = self.server.analyzer(audio, config, self.server.profile_path, directory / "informe.json")
                 validator().validate(report)
                 statuses = [{"indice": index, "estado": p["estado"]} for index, p in enumerate(report["pasajes"], 1)]
+                payload = {"informe": report, "perfil_version": self.server.version}
+                if reference_files:
+                    payload["referencias_usuario"] = compare_references(reference_files, report["sha256"])
             self.server.record(request_id, started, "informe", statuses)
-            return self.send(200, {"informe": report, "perfil_version": self.server.version})
+            return self.send(200, payload)
         except (InputError, ValueError, TypeError) as exc:
             self.server.record(request_id, started, "entrada_rechazada", error_type=type(exc).__name__)
             return self.send(400, {"error": str(exc) if isinstance(exc, InputError) else "La petición no es válida", "peticion": request_id})

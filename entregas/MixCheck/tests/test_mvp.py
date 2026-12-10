@@ -30,6 +30,12 @@ def synthetic_audio(path, seconds=40.2):
     wavfile.write(path, 48000, (np.column_stack([left, right]) * 32767).astype(np.int16))
 
 
+def encode_reference(source, destination, gain):
+    subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-i', str(source), '-af',
+                    f'volume={gain}dB', '-codec:a', 'libmp3lame', str(destination)], check=True)
+    return destination
+
+
 class ProfileReleaseTests(unittest.TestCase):
     def test_gold_partitions_scores_metrics_and_validated_metadata(self):
         profile, evidence = verify_profile()
@@ -117,6 +123,48 @@ class MvpIntegrationTests(unittest.TestCase):
         for passage in body['informe']['pasajes']:
             self.assertEqual(passage['estado'], 'sin_perfil_comparable')
             self.assertTrue(passage['metricas']); self.assertFalse(passage['diferencias'])
+
+    def test_personal_mp3s_compare_in_reggaeton_and_preserve_frozen_profile(self):
+        refs = [encode_reference(self.audio, self.directory / f'referencia_{i}.mp3', gain)
+                for i, gain in enumerate((-3, -9))]
+        contents = [path.read_bytes() for path in refs] + [b'mp3 no valido']
+        names = [path.name for path in refs] + ['malformado.mp3', 'duplicado.mp3']
+        contents.append(contents[0])
+        config = self.config(grupo='reggaeton', etapa='mezcla', experimental=True,
+                             referencias=[{'archivo': name, 'inicio_s': 5, 'bytes': len(content)}
+                                          for name, content in zip(names, contents)])
+        before = self.profile.read_bytes()
+        code, body = self.post(config, self.payload + b''.join(contents))
+        self.assertEqual(code, 200, body)
+        report = body['informe']
+        self.assertEqual(report['grupo_declarado'], 'reggaeton')
+        self.assertTrue(all(p['estado'] == 'sin_perfil_comparable' and p['puntuacion_ml'] is None
+                            for p in report['pasajes']))
+        personal = body['referencias_usuario']
+        self.assertEqual(personal['n_validas'], 2)
+        first, second, malformed, duplicate = personal['pistas']
+        self.assertEqual((first['inicio_s'], first['fin_s']), (5, 25))
+        self.assertEqual(len(personal['medianas']), 10)
+        lufs = [ref['metricas']['lufs_i'] for ref in (first, second)]
+        self.assertGreater(lufs[0] - lufs[1], 5)
+        self.assertAlmostEqual(personal['medianas']['lufs_i'], sum(lufs) / 2)
+        self.assertTrue(malformed['motivo'])
+        self.assertIn('mismos bytes', duplicate['motivo'])
+        self.assertEqual(self.profile.read_bytes(), before)
+        log = (self.directory / 'log.jsonl').read_text(encoding='utf-8')
+        self.assertTrue(all(name not in log for name in names))
+
+    def test_reference_framing_and_metadata_limits(self):
+        ref = {'archivo': 'referencia.mp3', 'inicio_s': 0, 'bytes': 1}
+        configs = [
+            self.config(referencias=[ref] * 6), self.config(referencias=[{**ref, 'archivo': 'archivo.wav'}]),
+            self.config(referencias=[{**ref, 'bytes': 0}]), self.config(referencias=[ref]),
+            self.config(referencias=[{**ref, 'inicio_s': float('nan')}]),
+        ]
+        for config in configs:
+            with self.subTest(config=config):
+                code, _ = self.post(config, payload=b'x')
+                self.assertEqual(code, 400)
 
     def test_missing_profile_keeps_measurements(self):
         with patch.object(self.server, 'profile_path', self.directory / 'no_existe.joblib'):

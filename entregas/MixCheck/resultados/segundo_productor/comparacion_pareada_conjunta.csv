@@ -1,0 +1,9 @@
+perfil,metodo,tipo,canciones,originales_no_marcados,nuevas_marcas,proporcion_nueva_marca,de_marcado_a_no_marcado,cambio_medio_score
+ampliado,baseline,ganancia_3db,14,10,0,0.0,0,2.678368209758324e-09
+ampliado,baseline,grave_1p5db,14,10,0,0.0,1,-0.3462109845792249
+ampliado,baseline,grave_6db,14,10,0,0.0,3,-0.8401757921496946
+ampliado,baseline,presencia_6db,14,10,2,0.2,0,1.104580425011035
+ampliado,ml,ganancia_3db,14,11,0,0.0,0,-3.296745460750523e-08
+ampliado,ml,grave_1p5db,14,11,0,0.0,0,0.045934577056881705
+ampliado,ml,grave_6db,14,11,7,0.6363636363636364,0,0.5027228293487085
+ampliado,ml,presencia_6db,14,11,4,0.36363636363636365,1,0.1550995967258463

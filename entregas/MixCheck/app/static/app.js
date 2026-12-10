@@ -21,7 +21,7 @@ const METRIC_HELP = {
 };
 const STATES = {comparacion_valida:'Comparación disponible',audio_invalido:'Pasaje no válido',sin_perfil_disponible:'Mediciones sin perfil',sin_perfil_comparable:'Contexto no comparable',audio_del_ajuste:'Audio usado en el perfil'};
 const fmt = (n,sign=false)=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false,signDisplay:sign?'always':'auto'}).format(n).replace('-','−');
-let report=null, busy=false, revision=0, selected=null, rowCounter=0;
+let report=null, personalReferences=null, busy=false, revision=0, selected=null, rowCounter=0;
 
 let audioContext=null, playbackSource=null, playbackToken=0, analyzedAudio=null, decodedAudio=null;
 let tooltipOwner=null;
@@ -122,7 +122,7 @@ addMetricHelp($('help-delta'),'diferencia frente a la mediana','Valor medido men
 function message(text,error=false) { $('message').textContent=text; $('message').hidden=false; $('message').classList.toggle('error',error); }
 function invalidate() {
   stopPlayback();hideTooltip();analyzedAudio=null;decodedAudio=null;
-  revision++; report=null; selected=null; $('result').hidden=true; $('status').textContent='Sin analizar';
+  revision++; report=null; personalReferences=null; selected=null; $('result').hidden=true; $('status').textContent='Sin analizar';
   $('bands').replaceChildren(); $('context').replaceChildren(); $('experimental').open=false;
   $('file-name').textContent=$('audio').files[0]?.name||'Sin archivo';
   if(!busy) message('Configuración actualizada. Pulsa Analizar para obtener un informe nuevo.');
@@ -140,11 +140,75 @@ function inputConfig(file) {
   const passages=[...$('passage-inputs').children].map(row=>({nombre:row.querySelector('.passage-name').value.trim(),inicio_s:Number(row.querySelector('.passage-start').value)}));
   if(!file||file.size===0||file.size>50*1024*1024) throw Error('Elige un archivo de entre 1 byte y 50 MiB.');
   if(!passages.length||new Set(passages.map(p=>p.nombre)).size!==passages.length||passages.some(p=>!p.nombre||!Number.isFinite(p.inicio_s)||p.inicio_s<0||p.inicio_s>86400)) throw Error('Añade pasajes con nombres únicos e inicios válidos.');
-  return {archivo:file.name,etapa:$('stage').value,pasajes:passages,experimental:$('experimental-mode').checked};
+  const config={archivo:file.name,etapa:$('stage').value,grupo:$('group').value,pasajes:passages,experimental:$('experimental-mode').checked};
+  const files=[...$('references').files];
+  if(files.length>5) throw Error('Selecciona hasta cinco referencias MP3.');
+  if(files.some(ref=>!ref.name.toLowerCase().endsWith('.mp3')||ref.size===0||ref.size>25*1024*1024)) throw Error('Cada referencia debe ser un MP3 de entre 1 byte y 25 MiB.');
+  if(file.size+files.reduce((sum,ref)=>sum+ref.size,0)>150*1024*1024) throw Error('El conjunto de archivos supera los 150 MiB.');
+  if(files.length) {
+    const starts=[...$('reference-inputs').querySelectorAll('input')].map(input=>input.valueAsNumber);
+    if(starts.some(start=>!Number.isFinite(start)||start<0||start>86400)) throw Error('Indica un inicio válido para cada referencia.');
+    config.referencias=files.map((ref,index)=>({archivo:ref.name,inicio_s:starts[index],bytes:ref.size}));
+  }
+  return {config,body:files.length?new Blob([file,...files]):file};
+}
+function updateReferenceInputs() {
+  const inputs=$('reference-inputs'), files=[...$('references').files];
+  inputs.replaceChildren();
+  $('clear-references').hidden=!files.length;
+  for(const [index,file] of files.slice(0,5).entries()) {
+    const label=document.createElement('label');
+    label.textContent=file.name+' · Inicio (s)';
+    const input=document.createElement('input');
+    input.type='number'; input.min='0'; input.max='86400'; input.step='any'; input.required=true; input.value='0';
+    input.setAttribute('aria-label',`Inicio en segundos de la referencia ${index+1}: ${file.name}`);
+    label.append(input);
+    inputs.append(label);
+  }
+}
+function setupPersonalComparison(data) {
+  personalReferences=data;
+  $('personal-comparison').hidden=!data;
+  if(!data) return;
+  const statuses=$('reference-statuses'), choice=$('reference-choice');
+  statuses.replaceChildren(); choice.replaceChildren();
+  const options=[];
+  if(data.n_validas>1) options.push(['mediana','Mediana de las referencias válidas']);
+  for(const [index,ref] of data.pistas.entries()) {
+    const row=document.createElement('li');
+    row.textContent=`${ref.archivo} · ${ref.inicio_s}–${ref.fin_s} s${ref.motivo?' · '+ref.motivo:''}`;
+    statuses.append(row);
+    if(!ref.motivo) options.push([String(index),`${ref.archivo} · ${ref.inicio_s}–${ref.fin_s} s`]);
+  }
+  for(const [value,label] of options) choice.add(new Option(label,value));
+  $('personal-summary').textContent=data.n_validas?`${data.n_validas} de ${data.pistas.length} referencias válidas. Las diferencias describen estos pasajes. El modelo del perfil fijo se mantiene separado.`:'Ninguna referencia válida. Consulta el motivo junto a cada pista.';
+}
+function renderPersonalMetrics(passage) {
+  if(!personalReferences) return;
+  const table=$('personal-metrics'), choice=$('reference-choice');
+  table.replaceChildren();
+  const valid=personalReferences.n_validas>0&&Object.keys(passage.metricas).length>0;
+  $('personal-table-container').hidden=!valid;
+  if(!valid) return;
+  const combined=choice.value==='mediana';
+  const center=combined?personalReferences.medianas:personalReferences.pistas[Number(choice.value)].metricas;
+  $('personal-center-label').textContent=combined?'Mediana':'Referencia';
+  for(const [key,metric] of Object.entries(LABELS)) {
+    const row=document.createElement('tr'); row.dataset.metric=key;
+    const value=passage.metricas[key], baseline=center[key];
+    const deltaUnit=metric.unit==='%'?'pp':key==='lufs_i'?'LU':'dB';
+    for(const text of [metric.name,fmt(value)+' '+metric.unit,fmt(baseline)+' '+metric.unit,fmt(value-baseline,true)+' '+deltaUnit]) {
+      const cell=document.createElement('td');
+      cell.textContent=text;
+      row.append(cell);
+    }
+    table.append(row);
+  }
 }
 function renderPassage(id) {
   stopPlayback();hideTooltip();
   const p=report.pasajes.find(p=>p.pasaje_id===id); selected=id;
+  renderPersonalMetrics(p);
   document.documentElement.dataset.passage=p.nombre; document.documentElement.dataset.state=p.estado;
   for(const button of $('passage-tabs').children) button.setAttribute('aria-pressed',String(button.dataset.id===id));
   $('status').textContent=STATES[p.estado];
@@ -193,13 +257,14 @@ function renderPassage(id) {
   if(key) {
     const info=LABELS[key], d=p.diferencias[key];
     $('listening-text').textContent=`${info.name}${info.frequency?' ('+info.frequency+')':''}: ${fmt(p.metricas[key])} ${info.unit}, ${fmt(d.delta,true)} ${d.unidad_delta} respecto a la mediana. Escucha ${p.inicio_s}–${p.fin_s} s y valora si esta diferencia encaja con tu intención. No identifica un instrumento ni prescribe una corrección.`;
-  } else $('listening-text').textContent=`Escucha el intervalo ${p.inicio_s}–${p.fin_s} s y consulta sus mediciones. Sin un perfil comparable no se interpreta una desviación respecto al corpus.`;
+  } else $('listening-text').textContent=`Escucha el intervalo ${p.inicio_s}–${p.fin_s} s y consulta sus mediciones.${personalReferences?.n_validas?' Puedes contrastarlas con tus referencias en el panel inferior.':''}`;
   const scored=typeof p.puntuacion_ml==='number'; $('experimental').hidden=!scored;
   $('experimental-score').textContent=scored?`${p.nombre}: ${fmt(p.puntuacion_ml)} · ${p.marca_ml?'con marca empírica':'sin marca empírica'}.`:'';
   $('experimental-order').textContent=report.orden_escucha_sugerido?`Orden exploratorio: ${report.orden_escucha_sugerido.map(i=>{const cut=report.pasajes.find(q=>q.pasaje_id===i);return `${cut.nombre} (${cut.inicio_s}–${cut.fin_s} s)`;}).join(' → ')}`:'';
 }
 function render(response) {
   report=response.informe; $('result').hidden=false; $('message').hidden=true;
+  setupPersonalComparison(response.referencias_usuario);
   $('profile-counts').textContent=report.perfil.canciones_ajuste?`${report.perfil.canciones_ajuste} canciones de ajuste · ${report.perfil.productores_ajuste} catálogos · ${report.perfil.canciones_calibracion} de calibración`:'Perfil no disponible: se conservan las mediciones.';
   $('report-file').textContent=report.archivo; $('profile-version').textContent=`Perfil: ${response.perfil_version}`;
   $('passage-tabs').replaceChildren();
@@ -213,14 +278,17 @@ function render(response) {
 }
 $('analysis-form').addEventListener('input',invalidate);
 $('audio').addEventListener('change',invalidate);
+$('references').addEventListener('change',()=>{updateReferenceInputs();invalidate();});
+$('clear-references').addEventListener('click',()=>{$('references').value='';updateReferenceInputs();invalidate();$('references').focus();});
+$('reference-choice').addEventListener('change',()=>{if(report)renderPersonalMetrics(report.pasajes.find(p=>p.pasaje_id===selected));});
 $('add-passage').addEventListener('click',()=>{addPassage(`Pasaje ${rowCounter+1}`,0);invalidate();});
 $('analysis-form').addEventListener('submit',async event=>{
   event.preventDefault(); if(busy) return;
-  let config; const file=$('audio').files[0];
-  try { config=inputConfig(file); } catch(error) { invalidate();message(error.message,true);return; }
+  let request; const file=$('audio').files[0];
+  try { request=inputConfig(file); } catch(error) { invalidate();message(error.message,true);return; }
   invalidate();const current=revision;busy=true;$('form-fields').disabled=true;$('analysis-form').setAttribute('aria-busy','true');$('status').textContent='Analizando…';message('Analizando pasajes… El formulario se conserva.');
   try {
-    const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-MixCheck-Config':encodeURIComponent(JSON.stringify(config))},body:file});
+    const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-MixCheck-Config':encodeURIComponent(JSON.stringify(request.config))},body:request.body});
     const body=await response.json();if(!response.ok) throw Error(body.error||'No se pudo analizar el archivo.');
     if(current===revision) {analyzedAudio=file;render(body);}
   } catch(error) {report=null;$('result').hidden=true;$('status').textContent='Análisis no disponible';message(error.message||'No hay conexión con el servicio local.',true);}

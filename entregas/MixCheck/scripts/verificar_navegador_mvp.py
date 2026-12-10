@@ -12,12 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / 'tests'))
 from app.server import MixCheckServer
 from perfil_mvp import prepare
-from test_mvp import synthetic_audio
+from test_mvp import encode_reference, synthetic_audio
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--canal', help='chrome o msedge si ya está instalado; por defecto Chromium de Playwright')
+    engine = parser.add_mutually_exclusive_group()
+    engine.add_argument('--canal', help='chrome o msedge si ya está instalado; por defecto Chromium de Playwright')
+    engine.add_argument('--ejecutable', type=Path, help='Ruta a un Chromium instalado fuera de Playwright')
     parser.add_argument('--evidencia', type=Path, default=ROOT / 'data/privado/mvp/navegador.json')
     parser.add_argument('--captura', type=Path, default=ROOT / 'data/privado/mvp/navegador.png')
     args = parser.parse_args()
@@ -26,16 +28,19 @@ def main():
         directory = Path(folder)
         artifact, manifest = prepare(directory / 'perfiles')
         audio = directory / 'audio_nuevo_sintetico.wav'; synthetic_audio(audio)
+        refs = [encode_reference(audio, directory / f'referencia_{i}.mp3', gain)
+                for i, gain in enumerate((-3, -9))]
         with MixCheckServer(('127.0.0.1', 0), artifact, manifest, directory / 'diagnostico.jsonl') as server:
             worker = threading.Thread(target=server.serve_forever, daemon=True); worker.start()
             try:
                 with sync_playwright() as pw:
-                    browser = pw.chromium.launch(channel=args.canal, headless=True)
+                    browser = pw.chromium.launch(channel=args.canal, executable_path=args.ejecutable, headless=True)
                     page = browser.new_page(viewport={'width':1280,'height':1200})
                     errors=[]; requests=[]
                     page.on('pageerror', lambda error: errors.append(str(error)))
                     page.on('request', lambda request: requests.append(request.url) if request.url.endswith('/api/analyze') else None)
-                    page.add_init_script('''() => {
+                    page.goto(f'http://127.0.0.1:{server.server_port}')
+                    page.evaluate('''() => {
                         const start = AudioBufferSourceNode.prototype.start;
                         window.mixcheckPlayback = [];
                         AudioBufferSourceNode.prototype.start = function (...args) {
@@ -43,7 +48,6 @@ def main():
                             return start.apply(this, args);
                         };
                     }''')
-                    page.goto(f'http://127.0.0.1:{server.server_port}')
                     page.locator('#audio').set_input_files(audio)
                     page.locator('#add-passage').click(); expect(page.locator('.passage-name')).to_have_count(3)
                     page.locator('.remove').last.click(); expect(page.locator('.passage-name')).to_have_count(2)
@@ -69,13 +73,15 @@ def main():
                     expect(tooltip).to_contain_text('20 segundos analizados')
                     page.locator('#play-passage').click()
                     expect(page.locator('#playback-message')).to_contain_text('Reproduciendo pasaje')
-                    assert page.evaluate('window.mixcheckPlayback') == [[0, 0, 20]]
+                    playback = page.evaluate('window.mixcheckPlayback')
+                    assert playback == [[0, 0, 20]], playback
                     page.locator('.passage-tab').nth(1).click()
                     expect(page.locator('#play-passage')).to_have_attribute('aria-pressed','false')
                     expect(page.locator('#playback-interval')).to_contain_text('B · 20–40 s')
                     page.locator('#play-passage').click()
                     expect(page.locator('#playback-message')).to_contain_text('Reproduciendo pasaje')
-                    assert page.evaluate('window.mixcheckPlayback') == [[0, 0, 20], [0, 20, 20]]
+                    playback = page.evaluate('window.mixcheckPlayback')
+                    assert playback == [[0, 0, 20], [0, 20, 20]], playback
                     page.locator('#play-passage').click()
                     expect(page.locator('#play-passage')).to_have_attribute('aria-pressed','false')
                     expect(page.locator('#tonal-title')).to_contain_text('B · 20–40 s')
@@ -95,6 +101,22 @@ def main():
                     assert page.locator('#bands td:nth-child(4)').all_text_contents() == ['—']*6
                     expect(page.locator('.metric-card')).to_have_count(4)
                     expect(page.locator('.metric-reference')).to_have_count(0)
+                    page.locator('#group').select_option('reggaeton')
+                    page.locator('#references').set_input_files(refs)
+                    page.locator('#reference-inputs input').first.fill('5')
+                    page.locator('#analyze').click()
+                    expect(page.locator('#personal-summary')).to_contain_text('2 de 2 referencias válidas', timeout=180000)
+                    expect(page.locator('#personal-metrics tr')).to_have_count(10)
+                    expect(page.locator('#experimental')).to_be_hidden()
+                    expect(page.locator('#reference-statuses li').first).to_contain_text('5–25 s')
+                    expect(page.locator('#personal-center-label')).to_have_text('Mediana')
+                    page.locator('#reference-choice').select_option('1')
+                    expect(page.locator('#personal-center-label')).to_have_text('Referencia')
+                    page.locator('.passage-tab').nth(1).click()
+                    expect(page.locator('#reference-choice')).to_have_value('1')
+                    page.locator('#clear-references').click()
+                    expect(page.locator('#result')).to_be_hidden()
+                    page.locator('#group').select_option('hip_hop_instrumental')
                     page.locator('#stage').select_option('publicada')
                     page.locator('.passage-start').nth(1).fill('39')
                     page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
@@ -113,6 +135,7 @@ def main():
                   'dos_pasajes_y_cambio_sin_recalculo':True,'agregar_quitar':True,'formulario_conservado_y_bloqueado':True,
                   'escucha_limitada_y_detenida_al_cambiar_pasaje':True,'ayudas_por_raton_y_teclado':True,
                   'comparacion_del_contexto_y_ausencia_fuera_del_perfil':True,'experimental_explicito':True,'contexto_no_comparable':True,'resultado_parcial':True,
+                  'referencias_personales_mediana_individual_y_reggaeton':True,
                   'error_simulado_sin_resultados_antiguos':True,'errores_javascript':errors,'perfil_version':manifest['version']}
         args.evidencia.parent.mkdir(parents=True,exist_ok=True)
         args.evidencia.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
