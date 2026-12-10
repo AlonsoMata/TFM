@@ -115,3 +115,8 @@ input[type=file] { max-width:100%; font-size:12px; margin-bottom:12px; }
 .error { border-color:#9c3429; background:#fff0eb; }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
 .file-box strong { overflow-wrap:anywhere; }
+
+.passage-player { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:14px; }
+#playback-interval,#playback-message { color:var(--muted); font-size:13px; }
+.metric-help { background:var(--mint); border:1px solid #aebfb0; border-radius:50%; color:var(--green); display:inline-grid; place-items:center; width:17px; height:17px; padding:0; margin-left:5px; font-size:11px; font-weight:750; vertical-align:middle; cursor:help; }
+#metric-tooltip { position:fixed; z-index:10; width:max-content; max-width:min(280px,calc(100vw - 16px)); color:white; background:#1b3529; border-radius:7px; padding:8px 11px; font-size:13px; line-height:1.4; pointer-events:none; }

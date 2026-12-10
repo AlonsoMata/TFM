@@ -7,12 +7,121 @@ const BANDS = [
 ];
 const CONTEXT = [['lufs_i','Sonoridad integrada','LUFS'],['true_peak_dbtp','Pico verdadero','dBTP'],['cresta_db','Factor de cresta','dB'],['rango_rms_db','Rango RMS','dB']];
 const LABELS = Object.fromEntries([...BANDS.map(([k,n,f])=>[k,{name:n,unit:'%',frequency:f}]),...CONTEXT.map(([k,n,u])=>[k,{name:n,unit:u}])]);
+const METRIC_HELP = {
+  energia_subgrave_pct:'Proporción de energía entre 20 y 60 Hz. Describe el extremo inferior del espectro.',
+  energia_grave_pct:'Proporción de energía entre 60 y 250 Hz. Describe el peso de los graves del pasaje.',
+  energia_medio_bajo_pct:'Proporción de energía entre 250 y 500 Hz. Describe cuánto peso tienen los medios bajos.',
+  energia_medio_pct:'Proporción de energía entre 500 Hz y 2 kHz. Describe el peso de la zona media.',
+  energia_presencia_pct:'Proporción de energía entre 2 y 6 kHz. Describe el peso de la zona de presencia.',
+  energia_agudo_pct:'Proporción de energía entre 6 y 20 kHz. Describe cuánto peso tiene el extremo agudo.',
+  lufs_i:'Sonoridad percibida durante los 20 segundos analizados. Un valor menos negativo indica mayor sonoridad.',
+  true_peak_dbtp:'Pico estimado de la señal reconstruida. Un valor por encima de 0 dBTP no demuestra por sí solo saturación audible.',
+  cresta_db:'Diferencia entre el pico de muestra y el nivel RMS de los bloques activos. Un valor mayor indica que el pico destaca más respecto al nivel medio.',
+  rango_rms_db:'Diferencia entre los percentiles 90 y 10 del nivel RMS de los bloques activos. Un valor mayor indica más variación de nivel dentro del pasaje.'
+};
 const STATES = {comparacion_valida:'Comparación disponible',audio_invalido:'Pasaje no válido',sin_perfil_disponible:'Mediciones sin perfil',sin_perfil_comparable:'Contexto no comparable',audio_del_ajuste:'Audio usado en el perfil'};
 const fmt = (n,sign=false)=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false,signDisplay:sign?'always':'auto'}).format(n).replace('-','−');
 let report=null, busy=false, revision=0, selected=null, rowCounter=0;
 
+let audioContext=null, playbackSource=null, playbackToken=0, analyzedAudio=null, decodedAudio=null;
+let tooltipOwner=null;
+
+function hideTooltip(owner=tooltipOwner) {
+  if(owner!==tooltipOwner) return;
+  $('metric-tooltip').hidden=true;
+  tooltipOwner=null;
+}
+function showTooltip(button,text) {
+  const tooltip=$('metric-tooltip');
+  tooltipOwner=button;
+  tooltip.textContent=text;
+  tooltip.hidden=false;
+  const target=button.getBoundingClientRect();
+  const maxLeft=document.documentElement.clientWidth-tooltip.offsetWidth-8;
+  tooltip.style.left=Math.max(8,Math.min(target.left,maxLeft))+'px';
+  const below=target.bottom+8;
+  const top=below+tooltip.offsetHeight<=window.innerHeight-8?below:target.top-tooltip.offsetHeight-8;
+  tooltip.style.top=Math.max(8,top)+'px';
+}
+function addMetricHelp(container,label,text,hoverArea=container) {
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='metric-help';
+  button.textContent='?';
+  button.setAttribute('aria-label','Qué significa '+label);
+  // A persistent description also works when the shared visual tooltip is closed.
+  const description=document.createElement('span');
+  description.className='sr-only';
+  description.id='ayuda-'+label.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-');
+  description.textContent=text;
+  button.setAttribute('aria-describedby',description.id);
+  hoverArea.addEventListener('pointerenter',()=>showTooltip(button,text));
+  hoverArea.addEventListener('pointerleave',()=>{if(document.activeElement!==button)hideTooltip(button);});
+  button.addEventListener('focus',()=>showTooltip(button,text));
+  button.addEventListener('blur',()=>hideTooltip(button));
+  button.addEventListener('click',()=>showTooltip(button,text));
+  container.append(button,description);
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape')hideTooltip();});
+window.addEventListener('resize',()=>hideTooltip());
+window.addEventListener('scroll',()=>hideTooltip(),{passive:true});
+
+function stopPlayback() {
+  playbackToken++;
+  if(playbackSource) {
+    playbackSource.onended=null;
+    playbackSource.stop();
+    playbackSource.disconnect();
+    playbackSource=null;
+  }
+  $('play-passage').textContent='Escuchar pasaje';
+  $('play-passage').setAttribute('aria-pressed','false');
+  $('playback-message').textContent='';
+}
+async function playPassage() {
+  const button=$('play-passage');
+  if(button.getAttribute('aria-pressed')==='true') {
+    stopPlayback();
+    return;
+  }
+  const passage=report?.pasajes.find(p=>p.pasaje_id===selected);
+  if(!analyzedAudio||!passage||!Object.keys(passage.metricas).length) return;
+  const token=++playbackToken, file=analyzedAudio;
+  button.textContent='Detener';
+  button.setAttribute('aria-pressed','true');
+  $('playback-message').textContent='Preparando audio…';
+  try {
+    audioContext??=new AudioContext();
+    await audioContext.resume();
+    const buffer=decodedAudio??await audioContext.decodeAudioData(await file.arrayBuffer());
+    if(token!==playbackToken) return;
+    decodedAudio=buffer;
+    // Use sample-aligned bounds and let the audio clock stop the source.
+    const start=Math.round(passage.inicio_s*buffer.sampleRate)/buffer.sampleRate;
+    const duration=Math.min(passage.duracion_s,buffer.duration-start);
+    if(duration<=0) throw Error('Intervalo fuera del audio reproducible');
+    const source=audioContext.createBufferSource();
+    source.buffer=buffer;
+    source.connect(audioContext.destination);
+    source.onended=()=>stopPlayback();
+    source.start(0,start,duration);
+    playbackSource=source;
+    $('playback-message').textContent='Reproduciendo pasaje.';
+  } catch {
+    if(token!==playbackToken) return;
+    stopPlayback();
+    $('playback-message').textContent='El navegador no pudo reproducir este archivo. Prueba con un WAV estéreo.';
+  }
+}
+$('play-passage').addEventListener('click',playPassage);
+addMetricHelp($('help-measured'),'valor medido','Porcentaje de la energía analizada del pasaje en esta banda. Las seis bandas suman 100 %.');
+addMetricHelp($('help-median'),'mediana','Valor central de esta banda en las canciones de ajuste del perfil.');
+addMetricHelp($('help-range'),'rango P05–P95','Entre los percentiles 5 y 95 del corpus de ajuste. Describe ese conjunto de pistas.');
+addMetricHelp($('help-delta'),'diferencia frente a la mediana','Valor medido menos mediana, en puntos porcentuales. Por ejemplo, 20 % frente a 15 % equivale a +5 pp.');
+
 function message(text,error=false) { $('message').textContent=text; $('message').hidden=false; $('message').classList.toggle('error',error); }
 function invalidate() {
+  stopPlayback();hideTooltip();analyzedAudio=null;decodedAudio=null;
   revision++; report=null; selected=null; $('result').hidden=true; $('status').textContent='Sin analizar';
   $('bands').replaceChildren(); $('context').replaceChildren(); $('experimental').open=false;
   $('file-name').textContent=$('audio').files[0]?.name||'Sin archivo';
@@ -34,11 +143,13 @@ function inputConfig(file) {
   return {archivo:file.name,etapa:$('stage').value,pasajes:passages,experimental:$('experimental-mode').checked};
 }
 function renderPassage(id) {
+  stopPlayback();hideTooltip();
   const p=report.pasajes.find(p=>p.pasaje_id===id); selected=id;
   document.documentElement.dataset.passage=p.nombre; document.documentElement.dataset.state=p.estado;
   for(const button of $('passage-tabs').children) button.setAttribute('aria-pressed',String(button.dataset.id===id));
   $('status').textContent=STATES[p.estado];
   const hasMetrics=Object.keys(p.metricas).length>0, hasComparison=Object.keys(p.diferencias).length>0;
+  $('playback-interval').textContent=hasMetrics?`${p.nombre} · ${p.inicio_s}–${p.fin_s} s`:'';
   $('measurements').hidden=!hasMetrics; $('legend').hidden=!hasComparison;
   $('passage-notice').hidden=p.estado==='comparacion_valida';
   $('passage-notice').textContent=`${STATES[p.estado]}. ${p.motivo||'Las mediciones se conservan; no hay una comparación disponible.'}`;
@@ -50,11 +161,14 @@ function renderPassage(id) {
       const value=p.metricas[key], d=p.diferencias[key], row=document.createElement('tr'); row.dataset.metric=key; row.dataset.value=value;
       const note=d && value>d.p95_perfil?'Sobre P95 observado':d && value<d.p05_perfil?'Bajo P05 observado':'';
       row.innerHTML=`<td><span class="band-name">${label}</span><span class="frequency">${frequency}</span><span class="observed-note">${note}</span></td><td><div class="track" aria-hidden="true">${d?`<span class="observed-range" style="left:${d.p05_perfil}%;width:${d.p95_perfil-d.p05_perfil}%"></span><span class="median-marker" style="left:${d.mediana_perfil}%"></span>`:''}<span class="measured-marker" style="left:${value}%"></span></div></td><td class="measured-value">${fmt(value)} %</td><td>${d?fmt(d.mediana_perfil)+' %':'—'}</td><td class="range-value">${d?fmt(d.p05_perfil)+'–'+fmt(d.p95_perfil)+' %':'—'}</td><td class="delta-value">${d?fmt(d.delta,true)+' pp':'—'}</td>`;
+      addMetricHelp(row.querySelector('.band-name'),label,METRIC_HELP[key],row);
       $('bands').append(row);
     }
     for(const [key,label,unit] of CONTEXT) {
       const card=document.createElement('div'); card.className='metric-card'; card.dataset.metric=key;
-      card.innerHTML=`<h3>${label}</h3><div class="metric-value">${fmt(p.metricas[key],key==='true_peak_dbtp')} <span>${unit}</span></div>`; $('context').append(card);
+      card.innerHTML=`<h3>${label}</h3><div class="metric-value">${fmt(p.metricas[key],key==='true_peak_dbtp')} <span>${unit}</span></div>`;
+      addMetricHelp(card.querySelector('h3'),label,METRIC_HELP[key],card);
+      $('context').append(card);
     }
   }
   $('listening-title').textContent=`Qué escuchar · ${p.nombre}, ${p.inicio_s}–${p.fin_s} s`;
@@ -91,7 +205,7 @@ $('analysis-form').addEventListener('submit',async event=>{
   try {
     const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-MixCheck-Config':encodeURIComponent(JSON.stringify(config))},body:file});
     const body=await response.json();if(!response.ok) throw Error(body.error||'No se pudo analizar el archivo.');
-    if(current===revision) render(body);
+    if(current===revision) {analyzedAudio=file;render(body);}
   } catch(error) {report=null;$('result').hidden=true;$('status').textContent='Análisis no disponible';message(error.message||'No hay conexión con el servicio local.',true);}
   finally {busy=false;$('form-fields').disabled=false;$('analysis-form').setAttribute('aria-busy','false');}
 });

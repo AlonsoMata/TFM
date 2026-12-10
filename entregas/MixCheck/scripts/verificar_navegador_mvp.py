@@ -34,6 +34,14 @@ def main():
                     errors=[]; requests=[]
                     page.on('pageerror', lambda error: errors.append(str(error)))
                     page.on('request', lambda request: requests.append(request.url) if request.url.endswith('/api/analyze') else None)
+                    page.add_init_script('''() => {
+                        const start = AudioBufferSourceNode.prototype.start;
+                        window.mixcheckPlayback = [];
+                        AudioBufferSourceNode.prototype.start = function (...args) {
+                            window.mixcheckPlayback.push(args);
+                            return start.apply(this, args);
+                        };
+                    }''')
                     page.goto(f'http://127.0.0.1:{server.server_port}')
                     page.locator('#audio').set_input_files(audio)
                     page.locator('#add-passage').click(); expect(page.locator('.passage-name')).to_have_count(3)
@@ -46,7 +54,24 @@ def main():
                     expect(page.locator('.metric-card')).to_have_count(4)
                     expect(page.locator('#experimental')).to_be_hidden()
                     assert len(requests)==1, requests
+                    tooltip=page.get_by_role('tooltip')
+                    page.locator('#bands tr').first.hover()
+                    expect(tooltip).to_contain_text('20 y 60 Hz')
+                    page.keyboard.press('Escape')
+                    expect(tooltip).to_be_hidden()
+                    page.get_by_role('button', name='Qué significa Sonoridad integrada').focus()
+                    expect(tooltip).to_contain_text('20 segundos analizados')
+                    page.locator('#play-passage').click()
+                    expect(page.locator('#playback-message')).to_contain_text('Reproduciendo pasaje')
+                    assert page.evaluate('window.mixcheckPlayback') == [[0, 0, 20]]
                     page.locator('.passage-tab').nth(1).click()
+                    expect(page.locator('#play-passage')).to_have_attribute('aria-pressed','false')
+                    expect(page.locator('#playback-interval')).to_contain_text('B · 20–40 s')
+                    page.locator('#play-passage').click()
+                    expect(page.locator('#playback-message')).to_contain_text('Reproduciendo pasaje')
+                    assert page.evaluate('window.mixcheckPlayback') == [[0, 0, 20], [0, 20, 20]]
+                    page.locator('#play-passage').click()
+                    expect(page.locator('#play-passage')).to_have_attribute('aria-pressed','false')
                     expect(page.locator('#tonal-title')).to_contain_text('B · 20–40 s')
                     assert len(requests)==1, 'Cambiar de pasaje provocó otro análisis'
                     assert 'NaN' not in page.locator('#result').inner_text()
@@ -67,6 +92,7 @@ def main():
                     page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
                     page.locator('.passage-tab').nth(1).click(); expect(page.locator('#measurements')).to_be_hidden()
                     expect(page.locator('#passage-notice')).to_contain_text('Pasaje no válido')
+                    expect(page.locator('#play-passage')).to_be_hidden()
                     page.locator('.passage-tab').nth(0).click(); expect(page.locator('#measurements')).to_be_visible()
                     page.route('**/api/analyze', lambda route: route.fulfill(status=500, json={'error':'Fallo simulado de ejecución'}))
                     page.locator('#analyze').click(); expect(page.locator('#message')).to_contain_text('Fallo simulado')
@@ -77,6 +103,7 @@ def main():
                 server.shutdown(); worker.join()
         evidence={'tipo':'Interfaz real en navegador, además de las pruebas de API', 'audio':'Sintético nuevo, 40,2 s; no es evidencia musical',
                   'dos_pasajes_y_cambio_sin_recalculo':True,'agregar_quitar':True,'formulario_conservado_y_bloqueado':True,
+                  'escucha_limitada_y_detenida_al_cambiar_pasaje':True,'ayudas_por_raton_y_teclado':True,
                   'experimental_explicito':True,'contexto_no_comparable':True,'resultado_parcial':True,
                   'error_simulado_sin_resultados_antiguos':True,'errores_javascript':errors,'perfil_version':manifest['version']}
         args.evidencia.parent.mkdir(parents=True,exist_ok=True)
