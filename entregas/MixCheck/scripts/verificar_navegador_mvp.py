@@ -72,10 +72,23 @@ def main():
                     expect(page.locator('#range-note')).to_contain_text('mediana del perfil')
                     expect(page.locator('.metric-card')).to_have_count(4)
                     expect(page.locator('.metric-reference')).to_have_count(4)
+                    expect(page.locator('#band-reviews details')).to_have_count(6)
+                    expect(page.locator('#context details')).to_have_count(4)
+                    grave_review=page.locator('#band-reviews [data-check="energia_grave_pct"]')
+                    grave_review.locator('summary').click()
+                    expect(grave_review).to_contain_text('90 y 180 Hz')
+                    expect(grave_review).to_contain_text('Cómo comprobarlo')
+                    example=page.evaluate('''() => contextChecks({
+                        metricas:{lufs_i:-14.02,true_peak_dbtp:-0.23,cresta_db:15.43,rango_rms_db:6.12},
+                        diferencias:{}
+                    },{lufs_i:-10.07,true_peak_dbtp:-0.07,cresta_db:10.88,rango_rms_db:9.97},'mastering')''')
+                    assert '+3,72 dBTP' in example[0]['trial']
+                    assert 'ganancia de clip' in example[2]['trial']
+                    assert 'compresión de bus' in example[3]['trial']
                     loudness=page.locator('.metric-card[data-metric="lufs_i"]')
                     expect(loudness).to_contain_text('Mediana del perfil')
                     expect(loudness).to_contain_text('Rango P05–P95')
-                    expect(loudness.locator('dd').last).to_have_text(re.compile(r'[+−]\d+,\d{2} LU$'))
+                    expect(loudness.locator('.metric-reference dd').last).to_have_text(re.compile(r'[+−]\d+,\d{2} LU$'))
                     expect(page.locator('#experimental')).to_be_hidden()
                     assert len(requests)==1, requests
                     tooltip=page.get_by_role('tooltip')
@@ -111,6 +124,7 @@ def main():
                     expect(page.locator('.experimental-finding').first).to_contain_text('Distancia simulada')
                     expect(page.locator('.experimental-finding').first).to_contain_text('Qué escuchar')
                     expect(page.locator('.experimental-finding').first).to_contain_text('Qué probar')
+                    expect(page.locator('.experimental-finding').first).to_contain_text('Cómo comprobarlo')
                     expect(page.locator('#review-findings')).to_contain_text('Modelo ·')
                     page.locator('#experimental-play').click()
                     expect(page.locator('#experimental-playback')).to_contain_text('Reproduciendo pasaje')
@@ -173,6 +187,9 @@ def main():
                     page.locator('#reference-choice').select_option('1')
                     expect(page.locator('#personal-center-label')).to_have_text('Referencia')
                     expect(page.locator('#tonal-center-label')).to_have_text('Referencia')
+                    expect(page.locator('#context .metric-reference')).to_have_count(4)
+                    expect(page.locator('#context .metric-reference').first).to_contain_text('Referencia seleccionada')
+                    individual_evidence=grave_review.locator('.technical-evidence').text_content()
                     expect(page.locator('#bands tr[data-tone="red"]').first).to_be_visible()
                     expect(page.locator('#play-comparison')).to_be_visible()
                     expect(page.locator('#ab-level')).to_be_checked()
@@ -195,6 +212,7 @@ def main():
                         .slice(0,12).map(node => [node.tagName,node.id,node.className,node.getBoundingClientRect().right])''')
                     page.set_viewport_size({'width':1280,'height':1200})
                     page.locator('#reference-choice').select_option('0')
+                    assert grave_review.locator('.technical-evidence').text_content() != individual_evidence
                     expect(page.locator('#bands tr[data-tone="purple"]')).to_have_count(6)
                     page.locator('#reference-choice').select_option('1')
                     page.locator('.passage-tab').nth(1).click()
@@ -225,6 +243,7 @@ def main():
                   'explicacion_del_modelo_y_escucha_por_pasaje':True,
                   'colores_del_perfil_fijo_con_rango_observado':True,
                   'asistente_local_objetivo_lista_de_revision_y_ab':True,'escucha_en_mono':True,'interfaz_sin_desbordamiento_movil':True,
+                  'consejos_por_seis_bandas_cuatro_metricas_y_referencia_activa':True,
                   'error_simulado_sin_resultados_antiguos':True,'errores_javascript':errors,'perfil_version':manifest['version']}
         args.evidencia.parent.mkdir(parents=True,exist_ok=True)
         args.evidencia.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

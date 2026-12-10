@@ -35,16 +35,18 @@ let report=null, personalReferences=null, experimentalDetail=null, busy=false, r
 let audioContext=null, playbackSource=null, playbackGain=null, playbackToken=0, analyzedAudio=null, decodedClip=null, activePlayer=null;
 const reviewedFindings=new Set();
 let waveformRevision=0, waveformQueue=Promise.resolve();
-let tooltipOwner=null;
+let tooltipOwner=null, tooltipArea=null;
 
 function hideTooltip(owner=tooltipOwner) {
   if(owner!==tooltipOwner) return;
   $('metric-tooltip').hidden=true;
   tooltipOwner=null;
+  tooltipArea=null;
 }
-function showTooltip(button,text) {
+function showTooltip(button,text,area=button) {
   const tooltip=$('metric-tooltip');
   tooltipOwner=button;
+  tooltipArea=area;
   tooltip.textContent=text;
   tooltip.hidden=false;
   const target=button.getBoundingClientRect();
@@ -66,7 +68,7 @@ function addMetricHelp(container,label,text,hoverArea=container) {
   description.id='ayuda-'+label.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-');
   description.textContent=text;
   button.setAttribute('aria-describedby',description.id);
-  hoverArea.addEventListener('pointerenter',()=>showTooltip(button,text));
+  hoverArea.addEventListener('pointerenter',()=>showTooltip(button,text,hoverArea));
   hoverArea.addEventListener('pointerleave',()=>{if(document.activeElement!==button)hideTooltip(button);});
   button.addEventListener('focus',()=>showTooltip(button,text));
   button.addEventListener('blur',()=>hideTooltip(button));
@@ -76,8 +78,8 @@ function addMetricHelp(container,label,text,hoverArea=container) {
 document.addEventListener('keydown',event=>{if(event.key==='Escape')hideTooltip();});
 window.addEventListener('resize',()=>hideTooltip());
 window.addEventListener('scroll',()=>{
-  if(tooltipOwner&&tooltipOwner===document.activeElement) {
-    showTooltip(tooltipOwner,$('metric-tooltip').textContent);
+  if(tooltipOwner?.isConnected&&(tooltipOwner===document.activeElement||tooltipArea.matches(':hover'))) {
+    showTooltip(tooltipOwner,$('metric-tooltip').textContent,tooltipArea);
   } else hideTooltip();
 },{passive:true});
 
@@ -409,6 +411,65 @@ function passageStatus(passage) {
   if(personalReferences?.n_validas&&Object.keys(passage.metricas).length) return 'Comparación con referencia';
   return STATES[passage.estado];
 }
+function technicalDetails(check, summaryLabel, showEvidence) {
+  const details=document.createElement('details'), summary=document.createElement('summary');
+  details.className='technical-detail'; details.dataset.check=check.id;
+  const heading=document.createElement('strong'), status=document.createElement('span');
+  heading.textContent=summaryLabel; status.textContent=check.status;
+  summary.append(heading,status); details.append(summary);
+  if(showEvidence) {
+    const evidence=document.createElement('p');
+    evidence.className='technical-evidence'; evidence.textContent=check.evidence;
+    details.append(evidence);
+  }
+  const actions=document.createElement('dl');
+  for(const [label,text] of [['Qué escuchar',check.listen],['Qué probar',check.trial],['Cómo comprobarlo',check.verify]]) {
+    const term=document.createElement('dt'), description=document.createElement('dd');
+    term.textContent=label; description.textContent=text;
+    actions.append(term,description);
+  }
+  details.append(actions);
+  return details;
+}
+function renderDetailedReview(passage,plan,personal) {
+  const bands=$('band-reviews'), context=$('context');
+  const openChecks=new Set([...bands.querySelectorAll('details[open]'),...context.querySelectorAll('details[open]')]
+    .map(detail=>detail.dataset.check));
+  $('band-review-source').textContent=personal?'Comparación con la referencia seleccionada.':
+    Object.keys(passage.diferencias).length?'Comparación con la mediana y el rango observado del perfil fijo.':
+      'Añade una referencia comparable para contrastar estas mediciones.';
+  bands.replaceChildren();
+  for(const check of plan.bands) {
+    const detail=technicalDetails(check,check.label,true);
+    detail.open=openChecks.has(check.id);
+    bands.append(detail);
+  }
+  context.replaceChildren();
+  for(const [key,label,unit] of CONTEXT) {
+    const card=document.createElement('div'); card.className='metric-card'; card.dataset.metric=key;
+    const measured=passage.metricas[key], showSign=key==='true_peak_dbtp';
+    card.innerHTML=`<h3>${label}</h3><div class="metric-value">${fmt(measured,showSign)} <span>${unit}</span></div>`;
+    addMetricHelp(card.querySelector('h3'),label,METRIC_HELP[key],card);
+    const comparison=reviewComparison(passage,personal,key);
+    if(comparison.center!==undefined) {
+      const reference=document.createElement('dl');
+      reference.className='metric-reference';
+      const values=[[personal?'Referencia seleccionada':'Mediana del perfil', fmt(comparison.center,showSign)+' '+unit]];
+      if(comparison.range) values.push(['Rango P05–P95',fmt(comparison.range.p05_perfil,showSign)+' a '+fmt(comparison.range.p95_perfil,showSign)+' '+unit]);
+      values.push(['Diferencia',fmt(comparison.delta,true)+' '+contextLabels[key][2]]);
+      for(const [name,value] of values) {
+        const term=document.createElement('dt'), definition=document.createElement('dd');
+        term.textContent=name; definition.textContent=value;
+        reference.append(term,definition);
+      }
+      card.append(reference);
+    }
+    const detail=technicalDetails(plan.context.find(check=>check.id===key),'Cómo revisarlo',false);
+    detail.open=openChecks.has(key);
+    card.append(detail);
+    context.append(card);
+  }
+}
 function renderReview(passage) {
   if(!Object.keys(passage.metricas).length) return;
   const personal=personalCenter(), reference=selectedAudioReference();
@@ -419,21 +480,22 @@ function renderReview(passage) {
   const detail=experimentalDetail?.pasajes[passage.pasaje_id];
   const model=detail?.hallazgos[0]??detail?.pistas_modelo?.[0];
   const focus=$('review-focus').value;
-  const cards=reviewPlan(passage,personal,model,focus);
+  const plan=reviewPlan(passage,personal,model,focus,report.etapa_declarada);
+  renderDetailedReview(passage,plan,personal);
   $('review-source').textContent=personal?`Comparación con tus referencias${model?' · observación adicional del modelo fijo':''}`:
     model?'Perfil fijo · inferencia y mediciones':Object.keys(passage.diferencias).length?'Perfil fijo · comparación descriptiva':'Mediciones del archivo';
   const list=$('review-findings');
   list.replaceChildren();
   const progress=[];
-  const display=cards.length?cards:[{id:'contexto',label:'Escucha en contexto',evidence:'Las comprobaciones de este enfoque no señalan una diferencia prioritaria.',
-    action:'Escucha el paso al siguiente tramo y comprueba si el nivel, el ataque y el balance acompañan al arreglo.'}];
+  const display=plan.priorities.length?plan.priorities:[{id:'contexto',label:'Escucha en contexto',evidence:'Las comprobaciones de este enfoque no señalan una diferencia prioritaria.',
+    trial:'Escucha el paso al siguiente tramo y comprueba si el nivel, el ataque y el balance acompañan al arreglo.'}];
   for(const finding of display) {
     const key=`${passage.pasaje_id}|${personal?$('reference-choice').value:'perfil'}|${finding.id}`;
     const row=document.createElement('li'), title=document.createElement('h3');
     title.textContent=finding.label;
     const evidence=document.createElement('p'), action=document.createElement('p');
     evidence.className='review-evidence'; evidence.textContent=finding.evidence;
-    action.textContent=finding.action;
+    action.textContent=finding.trial;
     const label=document.createElement('label'), check=document.createElement('input');
     check.type='checkbox'; check.checked=reviewedFindings.has(key);
     check.setAttribute('aria-label',`Marcar como revisado: ${finding.label}`);
@@ -478,13 +540,15 @@ function renderExperimental(passage) {
   else if(!passage.marca_ml) notice.textContent='El modelo no destaca este pasaje para una revisión prioritaria. Si quieres comprobarlo, escúchalo en el contexto de la canción.';
   else notice.textContent='El pasaje supera el umbral. Ningún cambio aislado de los evaluados reduce suficientemente la distancia. Escucha el pasaje antes de elegir un ajuste.';
   for(const finding of findings) {
+    const guidance=experimentalGuidance(passage,finding);
     const card=$('experimental-finding').content.firstElementChild.cloneNode(true);
     const unit=finding.unidad_delta==='pp'?'%':finding.unidad_delta;
     card.querySelector('h3').textContent=`${finding.etiqueta} · ${finding.direccion==='alto'?'por encima':'por debajo'} del centro`;
     card.querySelector('.experimental-measure').textContent=`Pasaje ${fmt(finding.medido)} ${unit} · centro del modelo ${fmt(finding.centro_modelo)} ${unit} · ${fmt(finding.medido-finding.centro_modelo,true)} ${finding.unidad_delta}`;
     card.querySelector('.experimental-effect').textContent=`Distancia simulada de ${fmt(passage.puntuacion_ml)} a ${fmt(finding.distancia_simulada)} · baja ${fmt(finding.reduccion)}`;
-    card.querySelector('.experimental-listen').textContent=finding.escucha;
-    card.querySelector('.experimental-trial').textContent=finding.prueba;
+    card.querySelector('.experimental-listen').textContent=guidance.listen;
+    card.querySelector('.experimental-trial').textContent=guidance.trial;
+    card.querySelector('.experimental-verify').textContent=guidance.verify;
     list.append(card);
   }
 }
@@ -502,32 +566,6 @@ function renderPassage(id) {
   $('passage-notice').hidden=p.estado==='comparacion_valida'||hasPersonal;
   $('passage-notice').textContent=`${STATES[p.estado]}. ${p.motivo||'Las mediciones se conservan; no hay una comparación disponible.'}`;
   $('tonal-title').textContent=`Balance tonal · ${p.nombre} · ${p.inicio_s}–${p.fin_s} s`;
-  $('context').replaceChildren();
-  if(hasMetrics) {
-    for(const [key,label,unit] of CONTEXT) {
-      const card=document.createElement('div'); card.className='metric-card'; card.dataset.metric=key;
-      card.innerHTML=`<h3>${label}</h3><div class="metric-value">${fmt(p.metricas[key],key==='true_peak_dbtp')} <span>${unit}</span></div>`;
-      addMetricHelp(card.querySelector('h3'),label,METRIC_HELP[key],card);
-      const comparison=p.diferencias[key];
-      if(comparison) {
-        const reference=document.createElement('dl');
-        reference.className='metric-reference';
-        const showSign=key==='true_peak_dbtp';
-        const values=[
-          ['Mediana del perfil', fmt(comparison.mediana_perfil,showSign)+' '+unit],
-          ['Rango P05–P95', fmt(comparison.p05_perfil,showSign)+' a '+fmt(comparison.p95_perfil,showSign)+' '+unit],
-          ['Diferencia', fmt(comparison.delta,true)+' '+comparison.unidad_delta]
-        ];
-        for(const [name,value] of values) {
-          const term=document.createElement('dt'), definition=document.createElement('dd');
-          term.textContent=name; definition.textContent=value;
-          reference.append(term,definition);
-        }
-        card.append(reference);
-      }
-      $('context').append(card);
-    }
-  }
   renderReview(p);
   renderExperimental(p);
 }

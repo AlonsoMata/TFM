@@ -56,6 +56,19 @@ h1 {font-size:clamp(27px,4vw,48px);letter-spacing:-.05em;line-height:1.04}
 .review-findings h3 {font-size:14px}
 .review-findings .review-evidence {color:#d4f7ae;min-height:2em}
 .review-findings label,.review-actions span {font-size:12px;color:var(--muted)}
+.band-reviews {margin-top:16px;padding:clamp(12px,2vw,22px)}
+.band-reviews>p {font-size:13px;color:var(--muted);margin:4px 0 12px}
+#band-reviews {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px;align-items:start}
+.technical-detail {margin:0;background:#1a222e;color:var(--ink);font-size:13px}
+.technical-detail summary {line-height:1.35}
+.technical-detail summary span {display:block;margin:4px 0 0;color:#b8c5d6;font-size:12px;font-weight:500;overflow-wrap:anywhere}
+.technical-detail .technical-evidence {color:#d4f7ae;line-height:1.45;margin:0;padding:2px 12px}
+.technical-detail dl {margin:0;padding:6px 12px 12px}
+.technical-detail dt {margin-top:7px;font-weight:700}
+.technical-detail dd {margin:3px 0 0;color:#c9d4e4;overflow-wrap:anywhere}
+#context {align-items:start}
+#context .technical-detail {margin-top:10px}
+#context .technical-detail summary {padding:8px;font-size:12px}
 .review-findings label {margin-top:auto}
 .reference-card,.experimental-finding {background:#202734;border-color:var(--line)}
 .reference-wave {background:#151a22;border-color:#394961}
