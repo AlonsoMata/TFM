@@ -124,9 +124,38 @@ input[type=file] { max-width:100%; font-size:12px; margin-bottom:12px; }
 .metric-reference { margin:9px 0 0; padding-top:7px; border-top:1px solid var(--line); font-size:12px; }
 .metric-reference dt { margin-top:4px; color:var(--muted); }
 .metric-reference dd { margin:0; color:var(--ink); font-weight:650; font-variant-numeric:tabular-nums; }
-.reference-box {margin-top: 1rem}
-#reference-inputs label {display:grid;grid-template-columns:minmax(0,1fr) 5rem;align-items:center;gap:.5rem;margin-top:.5rem;overflow-wrap:anywhere}
-#reference-inputs input {width:100%;min-width:0}
+.reference-box {margin-top:1rem}
+.reference-editor {padding:16px 18px;margin-bottom:16px}
+.reference-editor .hint {margin:4px 0 12px}
+#reference-inputs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.reference-card {min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px;background:#fafbf8}
+.reference-card h3 {margin:0 0 9px;font-size:14px;overflow-wrap:anywhere}
+.reference-wave {position:relative;background:#edf4ee;border:1px solid #bdcec5;border-radius:6px;overflow:hidden;cursor:grab;touch-action:none}
+.reference-wave:active {cursor:grabbing}
+.reference-wave canvas {display:block;width:100%;height:68px}
+.reference-region {position:absolute;inset-block:0;border-inline:2px solid #574296;background:#705bb244;pointer-events:none}
+.reference-slider {width:100%;margin:7px 0;accent-color:#574296}
+.reference-controls {display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.reference-controls label {display:flex;align-items:center;gap:5px}
+.reference-start {width:5.25rem;border:1px solid #bac9bd;border-radius:6px;padding:5px;color:var(--ink);background:white}
+.reference-message,.reference-playback-message {margin-top:4px;color:var(--muted);font-size:12px}
+.reference-play[aria-pressed=true] {border-color:#574296;color:#4f3689}
+.tonal-reference-controls {padding:0 18px 12px}
+.tonal-reference-controls label {display:block;font-weight:650;font-size:13px;margin:0 0 5px}
+.tonal-reference-controls select {max-width:38ch;text-overflow:ellipsis}
+#similarity-legend {display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0;padding:0;list-style:none}
+[data-tone=purple] {--tone:#5b3a95;--tone-bg:#f0e9fa}
+[data-tone=green] {--tone:#226344;--tone-bg:#e8f4e9}
+[data-tone=orange] {--tone:#8a4708;--tone-bg:#fff0df}
+[data-tone=red] {--tone:#a02732;--tone-bg:#fce8e7}
+#similarity-legend li {color:var(--tone);background:var(--tone-bg);border-radius:4px;padding:3px 7px;font-size:11px;font-weight:650}
+#bands tr[data-tone] {background:var(--tone-bg)}
+#bands tr[data-tone] .observed-note,#bands tr[data-tone] .measured-value,#bands tr[data-tone] .delta-value {color:var(--tone)}
+#bands tr[data-tone] .measured-marker {background:var(--tone);box-shadow:0 0 0 1px var(--tone)}
+#tonal-table[data-personal=true] :is(col.range,th:nth-child(5),td:nth-child(5)) {display:none}
+#tonal-table[data-personal=true] :is(col.band,col.plot) {width:25%}
+#tonal-table[data-personal=true] :is(col.measured,col.median) {width:16%}
+#tonal-table[data-personal=true] col.delta {width:18%}
 .personal-comparison {margin-top:1rem;padding:1rem}
 .personal-comparison p,.personal-comparison ul {margin:.5rem 0;color:var(--muted)}
 .personal-comparison li {overflow-wrap:anywhere}

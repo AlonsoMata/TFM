@@ -12,7 +12,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar_mvp.ps1
 
 Abre **http://127.0.0.1:8765**. El comando crea `.venv-mvp`, instala las dependencias fijadas y reconstruye/verifica el perfil ampliado con el Gold publicado; **no necesita descargar FMA**. Los paquetes requieren conexión la primera vez. Para las pruebas de audio nuevo, usa un archivo estéreo propio de al menos 40 segundos y los pasajes A=0 y B=20.
 
-- Para comparar con tus pistas, elige el estilo y la etapa, selecciona de uno a cinco MP3 en **Referencias propias** e indica el inicio de un tramo representativo en cada archivo. El informe muestra las seis bandas y cuatro métricas de contexto frente a cada referencia o a la mediana de las válidas.
+- Para comparar con tus pistas, elige el estilo y la etapa y selecciona de uno a cinco MP3 en **Referencias propias**. Arrastra la selección de 20 s sobre cada forma de onda y usa **Escuchar referencia** para comprobarla. El informe colorea las seis bandas por cercanía tonal a la referencia seleccionada o a la mediana de las válidas, y muestra cuatro métricas de contexto.
 - [Prueba del perfil congelado con un segundo productor y requisitos para un perfil de reguetón vocal](resultados/segundo_productor/README.md).
 - [Arranque desde clon limpio, arquitectura, versiones y diagnóstico](docs/mvp/README.md).
 - [Guion breve de demo](docs/mvp/demo.md).

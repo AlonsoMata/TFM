@@ -271,17 +271,19 @@ class Handler(BaseHTTPRequestHandler):
                 if reference_files:
                     payload["referencias_usuario"] = compare_references(reference_files, report["sha256"])
             self.server.record(request_id, started, "informe", statuses)
-            return self.send(200, payload)
+            code = 200
         except (InputError, ValueError, TypeError) as exc:
             self.server.record(request_id, started, "entrada_rechazada", error_type=type(exc).__name__)
-            return self.send(400, {"error": str(exc) if isinstance(exc, InputError) else "La petición no es válida", "peticion": request_id})
+            code, payload = 400, {"error": str(exc) if isinstance(exc, InputError) else "La petición no es válida", "peticion": request_id}
         except Exception as exc:
             self.server.record(request_id, started, "error_analisis", error_type=type(exc).__name__)
-            return self.send(500, {"error": "No se pudo completar el análisis. Comprueba FFmpeg y el registro local.", "peticion": request_id})
+            code, payload = 500, {"error": "No se pudo completar el análisis. Comprueba FFmpeg y el registro local.", "peticion": request_id}
         finally:
             if acquired:
                 self.server.analysis_lock.release()
             self.close_connection = True
+        # A client can retry as soon as the response arrives.
+        return self.send(code, payload)
 
 
 def main():

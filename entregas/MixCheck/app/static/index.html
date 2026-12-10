@@ -10,19 +10,44 @@
 <label class="field-label" for="group">Estilo declarado</label><select id="group"><option value="hip_hop_instrumental">Hip-hop instrumental</option><option value="reggaeton">Reguetón</option><option value="otro">Otro estilo</option></select>
 <label class="field-label" for="stage">Etapa declarada</label><select id="stage"><option value="publicada">Versión publicada</option><option value="mezcla">Mezcla</option><option value="master">Máster acreditado</option><option value="demo">Demo</option></select><p class="hint">El perfil fijo se aplica a versiones publicadas de hip-hop instrumental. Para otras etapas o estilos, usa tus propias referencias.</p>
 <div class="field-label">Pasajes de 20 segundos</div><div class="passage-labels" aria-hidden="true"><span>Nombre</span><span>Inicio (s)</span><span>Quitar</span></div><div id="passage-inputs"></div><button id="add-passage" class="add" type="button">+ Añadir pasaje</button>
-<div class="file-box reference-box"><label class="field-label" for="references">Referencias propias MP3 (opcional)</label><input id="references" type="file" accept=".mp3,audio/mpeg" multiple aria-describedby="reference-help"><span class="hint" id="reference-help">Hasta 5 MP3 estéreo de 25 MiB. Elige un tramo equivalente de 20 s en cada pista, por ejemplo, estribillo con estribillo.</span><div id="reference-inputs"></div><button id="clear-references" type="button" class="add" hidden>Quitar referencias</button></div>
+<div class="file-box reference-box"><label class="field-label" for="references">Referencias propias MP3 (opcional)</label><input id="references" type="file" accept=".mp3,audio/mpeg" multiple aria-describedby="reference-help"><span class="hint" id="reference-help">Hasta 5 MP3 estéreo de 25 MiB cada uno.</span><button id="clear-references" type="button" class="add" hidden>Quitar referencias</button></div>
 <label class="experimental-control"><input id="experimental-mode" type="checkbox"> Incluir detalle experimental</label><p class="hint">Atipicidad respecto al corpus. No es una nota de calidad. La salida habitual es descriptiva.</p>
 <button id="analyze" class="analyze" type="submit">Analizar pasajes</button></fieldset></form>
 <section class="profile-box"><p class="eyebrow">Perfil fijo</p><strong>Hip-hop instrumental publicado</strong><p>El mismo perfil se usa para los pasajes compatibles.</p><div id="profile-counts" class="profile-counts"></div><p class="hint">Rangos del corpus piloto. Se evaluaron 14 canciones de dos productores externos con el perfil congelado.</p></section>
 </aside>
 <main><div class="report-heading"><div><p class="eyebrow">02 / Informe descriptivo</p><h1>Revisión por pasajes</h1><p class="subtitle">Elige un tramo, observa sus diferencias y decide qué escuchar.</p></div><span class="status" id="status">Sin analizar</span></div>
 <div id="message" class="notice" role="status" aria-live="polite">Elige un archivo y define tus pasajes. El audio se procesa localmente y la copia temporal se elimina al terminar.</div>
+<section id="reference-editor" class="panel reference-editor" aria-labelledby="reference-editor-title" hidden>
+  <h2 id="reference-editor-title">Pasajes de referencia</h2>
+  <p class="hint">Arrastra la selección de 20 s o ajusta el inicio. Compara secciones equivalentes, como estribillo con estribillo.</p>
+  <fieldset id="reference-inputs"><legend class="sr-only">Selección de pasajes de referencia</legend></fieldset>
+</section>
+<template id="reference-card">
+  <article class="reference-card">
+    <h3></h3>
+    <div class="reference-wave" hidden aria-hidden="true">
+      <canvas width="720" height="80"></canvas><div class="reference-region"></div>
+    </div>
+    <input class="reference-slider" type="range" min="0" max="0" step="0.01" value="0" disabled hidden>
+    <div class="reference-controls">
+      <button type="button" class="secondary reference-play" aria-pressed="false" disabled>Escuchar referencia</button>
+      <label>Inicio (s) <input class="reference-start" form="analysis-form" type="number" min="0" max="86400" step="any" value="0" required></label>
+      <span class="reference-interval"></span>
+    </div>
+    <div class="reference-message" role="status">Cargando forma de onda…</div>
+    <div class="reference-playback-message" role="status"></div>
+  </article>
+</template>
 <div id="result" hidden><nav id="passage-tabs" class="passage-tabs" aria-label="Pasaje del informe"></nav><section id="selected-result" aria-live="polite">
 <div id="passage-notice" class="notice" hidden></div>
 <div id="measurements"><section class="passage-player" aria-label="Escucha del pasaje"><button id="play-passage" class="secondary" type="button" aria-describedby="playback-interval" aria-pressed="false">Escuchar pasaje</button><span id="playback-interval"></span><span id="playback-message" role="status"></span></section><div class="panel"><div class="panel-top"><div><h2 id="tonal-title">Balance tonal</h2><p>Energía por banda · misma escala de 0 a 100 %</p></div><div class="legend" id="legend"><span><i class="legend-dot"></i>Medido</span><span><i class="legend-line"></i>Mediana</span><span><i class="legend-range"></i>P05–P95 observado</span></div></div>
-<table aria-labelledby="tonal-title"><colgroup><col class="band"><col class="plot"><col class="measured"><col class="median"><col class="range"><col class="delta"></colgroup><thead><tr><th>Banda</th><th><span class="scale-labels"><span>0 %</span><span>50 %</span><span>100 %</span></span></th><th id="help-measured">Medido</th><th id="help-median">Mediana</th><th id="help-range">P05–P95</th><th id="help-delta">Δ mediana</th></tr></thead><tbody id="bands"></tbody></table><div id="range-note" class="panel-foot"></div></div>
+<div id="tonal-reference-controls" class="tonal-reference-controls" hidden>
+  <label for="reference-choice">Referencia de comparación</label><select id="reference-choice"></select>
+  <ul id="similarity-legend" aria-label="Escala de distancia relativa"></ul>
+</div>
+<table id="tonal-table" aria-labelledby="tonal-title"><colgroup><col class="band"><col class="plot"><col class="measured"><col class="median"><col class="range"><col class="delta"></colgroup><thead><tr><th>Banda</th><th><span class="scale-labels"><span>0 %</span><span>50 %</span><span>100 %</span></span></th><th id="help-measured">Medido</th><th id="help-median"><span id="tonal-center-label">Mediana</span></th><th id="help-range">P05–P95</th><th id="help-delta"><span id="tonal-delta-label">Δ mediana</span></th></tr></thead><tbody id="bands"></tbody></table><div id="range-note" class="panel-foot"></div></div>
 <div class="context-heading"><h2>Contexto del pasaje</h2><span>Mediciones, sin nota de calidad</span></div><div id="context" class="context-grid"></div><section class="listening"><h2 id="listening-title"></h2><p id="listening-text"></p></section></div>
-<section id="personal-comparison" class="panel personal-comparison" hidden aria-labelledby="personal-title"><h2 id="personal-title">Comparación con tus referencias</h2><p id="personal-summary"></p><ul id="reference-statuses"></ul><div id="personal-table-container" hidden><label class="field-label" for="reference-choice">Referencia de comparación</label><select id="reference-choice"></select><div class="reference-scroll"><table aria-labelledby="personal-title"><thead><tr><th scope="col">Métrica</th><th scope="col">Tu pasaje</th><th scope="col" id="personal-center-label">Referencia</th><th scope="col">Diferencia</th></tr></thead><tbody id="personal-metrics"></tbody></table></div></div></section>
+<section id="personal-comparison" class="panel personal-comparison" hidden aria-labelledby="personal-title"><h2 id="personal-title">Comparación con tus referencias</h2><p id="personal-summary"></p><ul id="reference-statuses"></ul><div id="personal-table-container" hidden class="reference-scroll"><table aria-labelledby="personal-title"><thead><tr><th scope="col">Métrica</th><th scope="col">Tu pasaje</th><th scope="col" id="personal-center-label">Referencia</th><th scope="col">Diferencia</th></tr></thead><tbody id="personal-metrics"></tbody></table></div></section>
 <details id="experimental" hidden><summary>Detalle experimental · atipicidad respecto al corpus</summary><div class="experimental-body"><p>Combina el reparto de energía por bandas con el factor de cresta y el rango RMS. La distancia indica cuánto se aleja esa combinación del perfil. Se marca si supera el umbral calibrado.</p><p id="experimental-score"></p><p id="experimental-order"></p><p>El orden propone escuchar primero los pasajes más atípicos. La evaluación piloto usó cambios de EQ y de ganancia aplicados a pistas de dos productores externos.</p></div></details>
 </section><footer><span id="report-file"></span><span id="profile-version"></span></footer></div>
 </main></div><div id="metric-tooltip" role="tooltip" hidden></div><noscript>Activa JavaScript para cargar un archivo y consultar el informe.</noscript>

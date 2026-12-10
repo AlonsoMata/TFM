@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import threading
@@ -28,8 +29,9 @@ def main():
         directory = Path(folder)
         artifact, manifest = prepare(directory / 'perfiles')
         audio = directory / 'audio_nuevo_sintetico.wav'; synthetic_audio(audio)
-        refs = [encode_reference(audio, directory / f'referencia_{i}.mp3', gain)
-                for i, gain in enumerate((-3, -9))]
+        refs = [encode_reference(audio, directory / 'referencia_0.mp3', -3), directory / 'referencia_1.mp3']
+        subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-i', str(audio), '-af',
+                        'volume=-9dB,bass=g=12:f=85', '-codec:a', 'libmp3lame', str(refs[1])], check=True)
         with MixCheckServer(('127.0.0.1', 0), artifact, manifest, directory / 'diagnostico.jsonl') as server:
             worker = threading.Thread(target=server.serve_forever, daemon=True); worker.start()
             try:
@@ -87,8 +89,6 @@ def main():
                     expect(page.locator('#tonal-title')).to_contain_text('B · 20–40 s')
                     assert len(requests)==1, 'Cambiar de pasaje provocó otro análisis'
                     assert 'NaN' not in page.locator('#result').inner_text()
-                    args.captura.parent.mkdir(parents=True,exist_ok=True)
-                    page.screenshot(path=str(args.captura),full_page=True)
                     page.locator('#experimental-mode').check()
                     expect(page.locator('#result')).to_be_hidden()
                     page.locator('#analyze').click(); expect(page.locator('#result')).to_be_visible(timeout=180000)
@@ -103,17 +103,54 @@ def main():
                     expect(page.locator('.metric-reference')).to_have_count(0)
                     page.locator('#group').select_option('reggaeton')
                     page.locator('#references').set_input_files(refs)
-                    page.locator('#reference-inputs input').first.fill('5')
+                    wave = page.locator('.reference-wave').first
+                    expect(page.locator('.reference-wave:visible')).to_have_count(2)
+                    assert wave.locator('canvas').evaluate('''canvas =>
+                        canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some(value => value > 0)''')
+                    start = page.locator('.reference-start').first
+                    slider = page.locator('.reference-slider').first
+                    listen = page.locator('.reference-play').first
+                    start.fill('5')
+                    expect(slider).to_have_value('5')
+                    expect(page.locator('.reference-interval').first).to_have_text('5–25 s')
+                    listen.click()
+                    expect(page.locator('.reference-playback-message').first).to_contain_text('Reproduciendo pasaje')
+                    assert page.evaluate('window.mixcheckPlayback.at(-1)') == [0, 5, 20]
+                    wave.scroll_into_view_if_needed()
+                    bounds = wave.bounding_box()
+                    x = bounds['x'] + bounds['width'] * .25
+                    y = bounds['y'] + bounds['height'] / 2
+                    page.mouse.move(x, y); page.mouse.down()
+                    page.mouse.move(x + bounds['width'] * .2, y, steps=4); page.mouse.up()
+                    assert 12.5 < float(start.input_value()) < 13.5
+                    expect(listen).to_have_attribute('aria-pressed', 'false')
+                    start.fill('5')
+                    slider.press('ArrowRight')
+                    expect(start).to_have_value('5.01')
+                    start.fill('5')
                     page.locator('#analyze').click()
                     expect(page.locator('#personal-summary')).to_contain_text('2 de 2 referencias válidas', timeout=180000)
+                    expect(page.locator('.passage-tab').first).to_contain_text('Comparación con referencia')
                     expect(page.locator('#personal-metrics tr')).to_have_count(10)
                     expect(page.locator('#experimental')).to_be_hidden()
                     expect(page.locator('#reference-statuses li').first).to_contain_text('5–25 s')
                     expect(page.locator('#personal-center-label')).to_have_text('Mediana')
+                    expect(page.locator('#bands tr[data-tone]')).to_have_count(6)
+                    expect(page.locator('#similarity-legend li')).to_have_count(4)
+                    assert page.evaluate('''() => [10.4,11,12,14].map(value => tonalCloseness(value,10).color)''') == [
+                        'purple', 'green', 'orange', 'red']
+                    assert page.evaluate('tonalCloseness(.03,0).distance') == 3
                     page.locator('#reference-choice').select_option('1')
                     expect(page.locator('#personal-center-label')).to_have_text('Referencia')
+                    expect(page.locator('#tonal-center-label')).to_have_text('Referencia')
+                    expect(page.locator('#bands tr[data-tone="red"]').first).to_be_visible()
+                    page.locator('#reference-choice').select_option('0')
+                    expect(page.locator('#bands tr[data-tone="purple"]')).to_have_count(6)
+                    page.locator('#reference-choice').select_option('1')
                     page.locator('.passage-tab').nth(1).click()
                     expect(page.locator('#reference-choice')).to_have_value('1')
+                    args.captura.parent.mkdir(parents=True,exist_ok=True)
+                    page.screenshot(path=str(args.captura),full_page=True)
                     page.locator('#clear-references').click()
                     expect(page.locator('#result')).to_be_hidden()
                     page.locator('#group').select_option('hip_hop_instrumental')
@@ -136,6 +173,7 @@ def main():
                   'escucha_limitada_y_detenida_al_cambiar_pasaje':True,'ayudas_por_raton_y_teclado':True,
                   'comparacion_del_contexto_y_ausencia_fuera_del_perfil':True,'experimental_explicito':True,'contexto_no_comparable':True,'resultado_parcial':True,
                   'referencias_personales_mediana_individual_y_reggaeton':True,
+                  'onda_seleccion_arrastrable_teclado_y_escucha_referencia':True,'cercania_relativa_por_banda_y_cambio_de_referencia':True,
                   'error_simulado_sin_resultados_antiguos':True,'errores_javascript':errors,'perfil_version':manifest['version']}
         args.evidencia.parent.mkdir(parents=True,exist_ok=True)
         args.evidencia.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

@@ -18,7 +18,7 @@ from scipy.io import wavfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app.server import AnalysisError, MixCheckServer, run_analysis, validate_config
+from app.server import AnalysisError, Handler, MixCheckServer, run_analysis, validate_config
 from perfil_mvp import EVIDENCE, load, prepare, validator, verify_profile
 
 
@@ -211,9 +211,18 @@ class MvpIntegrationTests(unittest.TestCase):
         self.assertEqual(code, 409)
 
     def test_execution_failure_logs_without_private_data_or_old_report(self):
-        with patch.object(self.server, 'analyzer', side_effect=AnalysisError('ruta/privada no exponer')):
+        original_send = Handler.send
+        lock_at_response = []
+
+        def capture_send(handler, code, payload):
+            lock_at_response.append(handler.server.analysis_lock.locked())
+            return original_send(handler, code, payload)
+
+        with (patch.object(self.server, 'analyzer', side_effect=AnalysisError('ruta/privada no exponer')),
+              patch.object(Handler, 'send', capture_send)):
             code, body = self.post(self.config())
         self.assertEqual(code, 500); self.assertNotIn('informe', body)
+        self.assertEqual(lock_at_response, [False])
         log = (self.directory / 'log.jsonl').read_text(encoding='utf-8')
         self.assertNotIn(self.audio.name, log); self.assertNotIn(str(self.directory), log)
         entry = json.loads(log.splitlines()[-1])
