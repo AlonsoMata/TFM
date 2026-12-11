@@ -1,8 +1,8 @@
 # Inventario provisional de evidencias del MVP
 
-No se ha proporcionado el enunciado final ni `rubrica-madurez.md` completa en los adjuntos disponibles o en el repositorio. Sí están las entregas oficiales 02–04 y el encargo de implementación del MVP. **No se asigna puntuación oficial**, no se supone una fórmula, ni se afirma cumplir criterios desconocidos.
+La información visible de la rúbrica indica 82 ítems en cinco dimensiones y la fórmula `10 × ítems cumplidos / ítems aplicables`. Operación y LLMOps se evalúan cuando corresponde, y cada ítem requiere evidencia verificable.
 
-Quedan sin poder verificarse contra la rúbrica: lista exacta de ítems, dimensiones oficiales, niveles, ponderaciones, reglas de aplicabilidad, fórmula de agregación y condiciones concretas de Operación y LLMOps. Este inventario utiliza áreas descriptivas provisionales. Con la rúbrica completa deberá convertirse en una tabla por ítem y calcularse solo lo aplicable conforme a su fórmula.
+La lista completa de ítems de `rubrica-madurez.md` y el enunciado final siguen pendientes de contraste. Este inventario reúne evidencias del MVP sin asignar una puntuación oficial.
 
 | Área provisional | Aplicabilidad en este MVP | Estado y evidencia concreta |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Quedan sin poder verificarse contra la rúbrica: lista exacta de ítems, dimensi
 | Producto de principio a fin | Sí, demo local | [Adaptador](../../app/server.py), [frontal](../../app/static/index.html), [guion](demo.md), [captura funcional con audio sintético](assets/mvp_funcional_sintetico.png). E04 se conserva. |
 | Contrato y errores | Sí | [Contrato v2](../contrato_informe_perfil.schema.json), [pruebas HTTP/CLI](../../tests/test_mvp.py). Se prueban resultados parciales, ausencia/contexto del perfil y ejecución fallida. |
 | Pruebas de interfaz | Sí, distintas de API | [Script de navegador](../../scripts/verificar_navegador_mvp.py), [resultado local](verificacion_navegador.json). Archivo nuevo, añadir/quitar, bloqueo, A/B sin recalcular, experimental, etapa incompatible, parcial y error simulado. |
-| Automatización en GitHub | Sí | [Workflow raíz](../../../../.github/workflows/mixcheck-mvp.yml), [ejecuciones de MVP](https://github.com/AlonsoMata/TFM/actions?query=branch%3AMVP). La verificación local no se presenta como ejecución remota. |
+| Automatización en GitHub | Sí | [Workflow raíz](../../../../.github/workflows/mixcheck-mvp.yml), [ejecuciones del workflow](https://github.com/AlonsoMata/TFM/actions/workflows/mixcheck-mvp.yml). La verificación local no se presenta como ejecución remota. |
 | Operación | Demo local aplicable; producción sin implementar | [Arranque, límites y diagnóstico](README.md#diagnóstico-local), [JSONL sin audio ni rutas](../../app/server.py). Sin servicio público, SLO, alarmas o monitorización de producción. No se infiere su nivel oficial sin la rúbrica. |
 | LLMOps | MixCheck no incorpora un LLM | No hay prompts operativos, RAG, llamadas LLM ni evaluación de generación. Usa un modelo estadístico de atipicidad. La decisión formal de aplicabilidad y su efecto en la fórmula depende de la rúbrica completa. |
 
@@ -32,3 +32,4 @@ La evidencia local de navegador incluye la versión exacta del perfil. Las métr
 | Interfaz en Chrome | [Recorrido correcto y sin errores JavaScript](verificacion_navegador.json). Archivo sintético nuevo; las respuestas de error de interfaz se simulan explícitamente. |
 | Clon limpio desde GitHub | [Arranque PowerShell y tres análisis correctos](verificacion_clon_limpio.json), desde `7a99e1b`: sin entorno ni datos privados previos, con modos descriptivo, experimental y etapa mezcla. El ajuste posterior a ese commit solo fija el sistema de CI y su documentación; el código de aplicación comprobado es el mismo. |
 | CI remota | [GitHub Actions, ejecución 48562052226](https://github.com/AlonsoMata/TFM/actions/runs/48562052226), **correcta** sobre `75a90ea`: 40 tests, perfil desde Gold, interfaz Chromium y conservación de evidencias. [Resumen comprobado](verificacion_ci.json). Artefacto `mixcheck-verificacion` con JSON y captura. El commit posterior solo incorpora el cierre documental. |
+| Integración de la versión final | [GitHub Actions, ejecución 48632995475](https://github.com/AlonsoMata/TFM/actions/runs/48632995475), **correcta** sobre `32d4969`: 45 tests, reconstrucción y verificación del perfil, y recorrido del asistente integrado en Chromium. Integrada en [PR #1](https://github.com/AlonsoMata/TFM/pull/1). |

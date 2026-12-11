@@ -1,13 +1,13 @@
 # MixCheck Personal · MVP funcional
 
-La aplicación de la rama `MVP` parte del cierre de E04, `495da77`. Reutiliza el [diseño](../entregas/04_diseno_frontal_ux.md), el [analizador](../../scripts/perfil_audio.py) y el [contrato versión 2](../contrato_informe_perfil.schema.json). La interfaz funcional se sirve desde [app/static/](../../app/static/); el mockup de E04 se conserva intacto.
+La versión final de la aplicación está en `main` y parte del diseño de la Entrega 04. Reutiliza el [diseño](../entregas/04_diseno_frontal_ux.md), el [analizador](../../scripts/perfil_audio.py) y el [contrato versión 2](../contrato_informe_perfil.schema.json). La interfaz funcional se sirve desde [app/static/](../../app/static/); el mockup de E04 se conserva intacto.
 
 ## Arrancar desde un clon limpio
 
 Requisitos: Git, Python **3.13** con launcher `py` en Windows y FFmpeg con **ffmpeg y ffprobe en el PATH**. El arranque comprueba paquetes y ejecutables y muestra cómo corregir su ausencia. La primera instalación de paquetes usa Internet; la reconstrucción del perfil y las pruebas no descargan FMA.
 
 ```powershell
-git clone --branch MVP --single-branch https://github.com/AlonsoMata/TFM.git
+git clone --branch main --single-branch https://github.com/AlonsoMata/TFM.git
 Set-Location TFM/entregas/MixCheck
 powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar_mvp.ps1
 ```
@@ -54,11 +54,11 @@ La comparación funciona también en reguetón y en cualquier otra etapa o estil
 
 La ampliación pasó 42 pruebas. El [recorrido en Chromium](verificacion_ondas_y_balance.json) usa dos MP3 sintéticos y comprueba el dibujo de la onda, el arrastre, el teclado, la escucha del intervalo, la mediana y la actualización de los colores al cambiar de referencia.
 
-El formulario queda bloqueado mientras se analiza y se conserva después. El servidor rechaza otro análisis simultáneo. Cada cambio de entrada retira el informe anterior y exige analizar de nuevo. Cambiar de pasaje dentro del informe ya calculado no hace otra petición. «Qué escuchar» utiliza la lista real `metricas_a_escuchar`, sus medidas, deltas e intervalo; no fija medios bajos ni otra banda. No atribuye causas a instrumentos ni prescribe una EQ.
+El formulario queda bloqueado mientras se analiza y se conserva después. El servidor rechaza otro análisis simultáneo. Cada cambio de entrada retira el informe anterior y exige analizar de nuevo. Cambiar de pasaje dentro del informe ya calculado no hace otra petición. «Qué escuchar» utiliza la lista real `metricas_a_escuchar`, sus medidas, deltas e intervalo; no fija medios bajos ni otra banda. Las fichas y la lista de revisión proponen pruebas de escucha reversibles. La medición del estéreo por sí sola no identifica el instrumento responsable.
 
 La vista distingue `comparacion_valida`, `audio_invalido`, `sin_perfil_disponible`, `sin_perfil_comparable` y `audio_del_ajuste`. Un corte incompleto no borra los válidos. Sin perfil o con etapa no comparable se mantienen las medidas, sin medianas, P05–P95, deltas ni ML. Un audio de ajuste/calibración conserva su comparación descriptiva y advierte que no es inferencia independiente. Un fallo de ejecución devuelve un error y no deja resultados antiguos a la vista.
 
-El modo por defecto es **descriptivo**. La casilla experimental solicita `--experimental`. Solo se muestra distancia y orden cuando el JSON los devuelve. `mostrar_ml=false` sigue siendo el estado del perfil publicado. La [evaluación complementaria](../../resultados/segundo_productor/README.md) contrasta el mismo perfil con otro productor. Los rangos del corpus y las marcas describen atipicidad, y la validación con audio sintético comprueba la integración.
+El modo por defecto es **descriptivo**. La casilla experimental solicita `--experimental`. Solo se muestra distancia y orden cuando el JSON los devuelve. `mostrar_ml=false` sigue siendo el estado del perfil publicado. La [evaluación complementaria](../../resultados/segundo_productor/README.md) añade Ketsa a la prueba externa con HoliznaCC0. En 14 canciones, Mahalanobis marcó el 45,2 % de las variantes de EQ frente al 23,8 % de la regla simple. La mejora se concentró en el refuerzo fuerte de graves. Se conserva el uso exploratorio mientras falta validación perceptiva. Los rangos del corpus y las marcas describen atipicidad, y la validación con audio sintético comprueba la integración.
 
 ### Explicación del modelo en el asistente
 
@@ -137,9 +137,9 @@ La prueba de interfaz es independiente de las pruebas de API:
 
 La prueba carga un archivo nuevo con el control de archivo, añade y quita filas, analiza, verifica el bloqueo del botón, cambia A/B sin otra petición, activa ML, cambia etapa y consulta un corte inválido junto a uno válido. Simula además una respuesta de error para comprobar que no quedan resultados anteriores. Usa [acciones de Playwright](https://playwright.dev/python/docs/input) y [Chrome/Chromium](https://playwright.dev/python/docs/browsers); los cálculos siguen ejecutándose en Python.
 
-El [workflow en la raíz](../../../../.github/workflows/mixcheck-mvp.yml) instala Python 3.13, los requisitos, FFmpeg y Chromium en **Ubuntu 24.04**, fijado para mantener la compatibilidad con la versión de Playwright del proyecto. Ejecuta preflight, suite, reconstrucción en `$RUNNER_TEMP`, comprobación del perfil e interfaz. Publica JSON de verificación y captura como artefacto `mixcheck-verificacion`. **No necesita originales de FMA.** Los cambios solo de esta documentación o del README no disparan otra ejecución en `push`; el workflow también admite ejecución manual y revisión de PR.
+El [workflow en la raíz](../../../../.github/workflows/mixcheck-mvp.yml) instala Python 3.13, los requisitos, FFmpeg y Chromium en **Ubuntu 24.04**, fijado para mantener la compatibilidad con la versión de Playwright del proyecto. Ejecuta preflight, suite, reconstrucción en `$RUNNER_TEMP`, comprobación del perfil e interfaz. Publica JSON de verificación y captura como artefacto `mixcheck-verificacion`. **No necesita originales de FMA.** El flujo se ejecuta al actualizar `main`, en PR con cambios de MixCheck y de forma manual. El filtro en actualizaciones de rama deja fuera los cambios limitados a la guía del MVP y su README.
 
-Una ejecución local no acredita CI. El cierre cuenta con [40 pruebas locales correctas](verificacion_local.json), [interfaz en Chrome](verificacion_navegador.json), [arranque real desde clon HTTPS limpio](verificacion_clon_limpio.json) y [CI remota correcta sobre 75a90ea](https://github.com/AlonsoMata/TFM/actions/runs/48562052226), con su [resumen verificable](verificacion_ci.json). El commit de cierre posterior solo documenta estas evidencias y no cambia el código de aplicación probado. Las demás ejecuciones se consultan en [Actions de MVP](https://github.com/AlonsoMata/TFM/actions?query=branch%3AMVP).
+Una ejecución local no acredita CI. El cierre cuenta con [40 pruebas locales correctas](verificacion_local.json), [interfaz en Chrome](verificacion_navegador.json), [arranque real desde clon HTTPS limpio](verificacion_clon_limpio.json) y [CI remota correcta sobre 75a90ea](https://github.com/AlonsoMata/TFM/actions/runs/48562052226), con su [resumen verificable](verificacion_ci.json). El commit de cierre posterior solo documenta estas evidencias y no cambia el código de aplicación probado. La [verificación de la integración final](https://github.com/AlonsoMata/TFM/actions/runs/48632995475) pasó 45 pruebas y el recorrido completo en Chromium. Las siguientes ejecuciones se consultan en [Actions del proyecto](https://github.com/AlonsoMata/TFM/actions/workflows/mixcheck-mvp.yml).
 
 ## Diagnóstico local
 

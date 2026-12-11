@@ -1,10 +1,10 @@
 name: MixCheck MVP
 on:
   push:
-    branches: [MVP]
+    branches: [main, MVP]
     paths-ignore: ['entregas/MixCheck/docs/mvp/**', 'entregas/MixCheck/README.md']
   pull_request:
-    paths: ['entregas/MixCheck/**', '.github/workflows/mixcheck-mvp.yml']
+    paths: ['README.md', 'entregas/MixCheck/**', '.github/workflows/mixcheck-mvp.yml']
   workflow_dispatch:
 permissions:
   contents: read
